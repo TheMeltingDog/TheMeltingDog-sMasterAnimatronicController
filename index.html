@@ -1,0 +1,6669 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>TheMeltingDog's Master Animatronic Controller</title>
+  <style>
+    :root{
+      --bg:#0b0f14;
+      --panel:#101826;
+      --panel2:#0f1622;
+      --text:#e7eefc;
+      --muted:#93a4c7;
+      --accent:#5aa2ff;
+      --good:#34d399;
+      --bad:#fb7185;
+      --line:#24324a;
+      --chip:#162238;
+      --shadow: 0 8px 24px rgba(0,0,0,.35);
+      --radius:14px;
+      --font: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background: radial-gradient(1000px 500px at 20% 0%, #142041 0%, rgba(20,32,65,0) 60%),
+                  radial-gradient(900px 600px at 80% 10%, #1a2b55 0%, rgba(26,43,85,0) 60%),
+                  var(--bg);
+      color:var(--text);
+      font-family:var(--font);
+    }
+    .wrap{max-width:1200px;margin:22px auto;padding:0 16px 40px;}
+    h1{margin:0 0 8px 0;font-size:20px;font-weight:800;letter-spacing:.2px}
+    .sub{margin:0 0 14px 0;color:var(--muted);font-size:13px;line-height:1.35}
+
+    .tabs{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0;}
+    .tabbtn{
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+      border:1px solid rgba(255,255,255,.10);
+      color:var(--text);
+      padding:9px 12px;
+      border-radius: 12px;
+      font-weight:900;
+      font-size:13px;
+      cursor:pointer;
+      user-select:none;
+    }
+    .tabbtn.active{
+      border-color: rgba(90,162,255,.55);
+      background: linear-gradient(180deg, rgba(90,162,255,.22), rgba(90,162,255,.07));
+    }
+
+    .grid{display:grid;grid-template-columns: 1.45fr .95fr;gap:14px;align-items:start;}
+    @media (max-width: 980px){.grid{grid-template-columns:1fr}}
+
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.03) 0%, rgba(255,255,255,.015) 100%), var(--panel);
+      border:1px solid rgba(255,255,255,.06);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .hd{
+      padding:14px 14px 10px;
+      border-bottom:1px solid rgba(255,255,255,.06);
+      display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+    }
+    .title{display:flex;flex-direction:column;gap:2px}
+    .title b{font-size:14px;font-weight:900;letter-spacing:.2px}
+    .title span{font-size:12px;color:var(--muted)}
+    .bd{padding:14px}
+
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    button, input[type="range"], select, input[type="number"], input[type="text"], textarea{font-family:inherit}
+
+    button{
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+      border:1px solid rgba(255,255,255,.10);
+      color:var(--text);
+      padding:9px 11px;
+      border-radius: 12px;
+      font-weight:800;
+      font-size:13px;
+      cursor:pointer;
+      transition: transform .05s ease, border-color .15s ease, opacity .15s ease;
+      user-select:none;
+    }
+    button:hover{border-color: rgba(90,162,255,.55)}
+    button:active{transform: translateY(1px)}
+    button:disabled{opacity:.45;cursor:not-allowed}
+    .btn-primary{
+      border-color: rgba(90,162,255,.55);
+      background: linear-gradient(180deg, rgba(90,162,255,.22), rgba(90,162,255,.07));
+    }
+    .btn-good{
+      border-color: rgba(52,211,153,.55);
+      background: linear-gradient(180deg, rgba(52,211,153,.22), rgba(52,211,153,.07));
+    }
+    .btn-bad{
+      border-color: rgba(251,113,133,.55);
+      background: linear-gradient(180deg, rgba(251,113,133,.22), rgba(251,113,133,.07));
+    }
+
+    .chip{
+      display:inline-flex;gap:8px;align-items:center;
+      padding:8px 10px;border-radius: 12px;
+      background: var(--chip);
+      border:1px solid rgba(255,255,255,.08);
+      color:var(--muted);
+      font-size:12px;
+      font-weight:750;
+    }
+    .chip b{color:var(--text);font-weight:900}
+    .hint{color:var(--muted);font-size:12px;line-height:1.35}
+    .sep{height:10px}
+
+    input[type="file"]{
+      background: var(--panel2);
+      border:1px dashed rgba(255,255,255,.22);
+      color:var(--muted);
+      padding:10px;border-radius: 12px;width: 100%;
+    }
+    select, input[type="number"], input[type="text"]{
+      padding:7px 10px;border-radius: 12px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.18);
+      color: var(--text);
+      font-weight:800;
+      font-size:12px;
+      outline:none;
+    }
+    textarea{
+      width:100%;
+      min-height: 180px;
+      resize: vertical;
+      border-radius: 14px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.22);
+      color: var(--text);
+      padding:12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+      font-size:12px;
+      line-height:1.35;
+      outline:none;
+    }
+    .kbd{
+      display:inline-block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-weight:900;
+      font-size:11px;
+      padding:2px 6px;
+      border-radius: 8px;
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.12);
+      color: var(--text);
+    }
+
+    .timeline-wrap{
+      background: rgba(0,0,0,.18);
+      border:1px solid rgba(255,255,255,.08);
+      border-radius: 14px;
+      padding:10px;
+    }
+    .timeline-canvas-wrap{
+      position:relative;
+      width:100%;
+      border-radius: 12px;
+      overflow:hidden;
+      border:1px solid rgba(255,255,255,.08);
+      background: rgba(0,0,0,.25);
+      cursor: crosshair;
+    }
+    canvas{display:block;width:100%;height:160px}
+
+    .mouthbox{
+      background: rgba(0,0,0,.18);
+      border:1px solid rgba(255,255,255,.08);
+      border-radius: 14px;
+      padding:12px;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+    input[type="range"]{width:100%;accent-color: var(--accent);}
+
+    .klist{
+      display:flex;flex-direction:column;gap:8px;
+      max-height: 360px;overflow:auto;padding-right:4px;
+    }
+    .kitem{
+      display:flex;align-items:center;justify-content:space-between;
+      gap:10px;padding:10px 10px;border-radius: 12px;
+      background: rgba(255,255,255,.03);
+      border:1px solid rgba(255,255,255,.08);
+    }
+    .kitem .meta{display:flex;flex-direction:column;gap:3px;min-width:0}
+    .kitem .meta .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    .tag{
+      font-size:11px;font-weight:950;letter-spacing:.2px;
+      color: var(--text);
+      background: rgba(90,162,255,.14);
+      border:1px solid rgba(90,162,255,.25);
+      padding:3px 7px;border-radius: 999px;
+    }
+    .kitem .meta .bot{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .kitem .actions{display:flex;gap:8px;align-items:center}
+    .kitem .actions button{padding:7px 9px;border-radius:10px;font-weight:950}
+
+    .log{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size:12px;line-height:1.35;
+      background: rgba(0,0,0,.25);
+      border:1px solid rgba(255,255,255,.08);
+      border-radius: 12px;
+      padding:10px;height: 190px;overflow:auto;white-space:pre-wrap;
+    }
+    .hidden{display:none !important}
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <h1>TheMeltingDog's Master Animatronic Controller</h1>
+    <p class="sub">
+      <b>Animate</b> = make/edit keyframes, export presets. <b>Shows</b> = click preset → <b>Start show</b> (auto-loads <span class="kbd">TalkingInYourSleep.mp3</span> if it exists next to <span class="kbd">index.html</span>).
+      <br>
+      Keyboard lock: <span class="kbd">Space</span> play/pause, <span class="kbd">←/→</span> nudge time (Shift = 10×).
+    </p>
+
+    <div class="tabs">
+      <button id="tabAnimate" class="tabbtn active">Animate</button>
+      <button id="tabShows" class="tabbtn">Shows</button>
+      <button id="tabActions" class="tabbtn">Actions</button>
+      <span class="chip">Status: <b id="globalStatus">Ready</b></span>
+    </div>
+
+    <!-- ========== ANIMATE TAB ========== -->
+    <div id="paneAnimate">
+      <div class="grid">
+        <!-- LEFT: animate -->
+        <div class="card">
+          <div class="hd">
+            <div class="title">
+              <b>Animation</b>
+              <span>Scrub + markers + export</span>
+            </div>
+            <div class="row">
+              <span class="chip">Audio: <b id="a_audioName">none</b></span>
+              <span class="chip">Time: <b id="a_timeNow">0.000s</b></span>
+            </div>
+          </div>
+
+          <div class="bd">
+            <div class="row">
+              <input id="a_audioFile" type="file" accept="audio/*" />
+            </div>
+
+            <div class="sep"></div>
+            <div class="row">
+              <button id="a_btnPlayPause" class="btn-primary" disabled>Play</button>
+              <button id="a_btnKbLock" disabled>Lock keyboard controls</button>
+
+              <span class="chip">Speed: <b id="a_speedLabel">1.00×</b></span>
+              <select id="a_speedSel" disabled>
+                <option value="0.25">0.25×</option>
+                <option value="0.5">0.50×</option>
+                <option value="0.75">0.75×</option>
+                <option value="1" selected>1.00×</option>
+                <option value="1.25">1.25×</option>
+                <option value="1.5">1.50×</option>
+                <option value="2">2.00×</option>
+              </select>
+
+              <span class="chip">Nudge: <b id="a_nudgeLabel">0.010s</b></span>
+              <select id="a_nudgeStep" disabled>
+                <option value="0.001">0.001s</option>
+                <option value="0.005">0.005s</option>
+                <option value="0.01" selected>0.010s</option>
+                <option value="0.02">0.020s</option>
+                <option value="0.05">0.050s</option>
+                <option value="0.1">0.100s</option>
+              </select>
+
+              <span class="chip">Zoom: <b id="a_zoomLabel">1.0×</b></span>
+              <select id="a_zoomSel" disabled>
+                <option value="0.5">0.5×</option>
+                <option value="1" selected>1×</option>
+                <option value="2">2×</option>
+                <option value="4">4×</option>
+                <option value="8">8×</option>
+              </select>
+
+              <button id="a_btnNudgeBack" disabled>←</button>
+              <button id="a_btnNudgeFwd" disabled>→</button>
+            </div>
+
+            <div class="sep"></div>
+
+            <!-- Live Serial (Animate) -->
+            <div class="timeline-wrap">
+              <div class="row" style="justify-content:space-between">
+                <div class="row">
+                  <span class="chip">Live Arduino test (optional)</span>
+                  <button id="a_btnConnect" class="btn-good">Connect Arduino</button>
+                  <span class="chip">Serial: <b id="a_serialStatus">not connected</b></span>
+                </div>
+                <div class="row">
+                  <span class="chip">Baud</span>
+                  <select id="a_baudSel">
+                    <option value="9600">9600</option>
+                    <option value="57600">57600</option>
+                    <option value="115200" selected>115200</option>
+                  </select>
+
+                  <span class="chip">Send as</span>
+                  <select id="a_outMode">
+                    <option value="raw" selected>Raw M (0–255)</option>
+                    <option value="angle">Servo angle (=M, clamp 0–180)</option>
+                    <option value="range">Map M → range</option>
+                  </select>
+                  <input id="a_outMin" type="number" value="0" style="width:90px" />
+                  <input id="a_outMax" type="number" value="180" style="width:90px" />
+
+                  <span class="chip">Protocol</span>
+                  <select id="a_proto">
+                    <option value="single" selected>Single (mouth only)</option>
+                  </select>
+
+                  <button id="a_btnTestSend" disabled>Test send</button>
+                  <label class="chip" style="cursor:pointer">
+                    <input id="a_liveSend" type="checkbox" style="margin:0" checked />
+                    <b>Live send</b>
+                  </label>
+                </div>
+              </div>
+              <div class="sep"></div>
+              <div class="hint">
+                If “M=120 does nothing”, it’s usually <b>wrong baud</b> or your Arduino code expects a different format.
+                Try baud <b>9600</b> or switch “Send as” to <b>Servo angle (=M)</b>.
+                Dual protocol sends: <span class="kbd">mouth,move\n</span> • Actions send: <span class="kbd">CMD:SLEEP\n</span>
+              </div>
+            </div>
+
+            <div class="sep"></div>
+            <div class="timeline-wrap">
+              <div class="row" style="justify-content:space-between">
+                <div class="row">
+                  <span class="chip">Go to: <b>seconds</b></span>
+                  <input id="a_timeInput" type="number" min="0" step="0.001" value="0" disabled />
+                  <button id="a_btnGo" disabled>Go</button>
+                  <span class="chip">Duration: <b id="a_durLabel">0.000s</b></span>
+                </div>
+                <div class="row">
+                  <span class="chip">Markers: <b id="a_kfCount">0</b></span>
+                  <button id="a_btnClearKF" class="btn-bad" disabled>Clear all</button>
+                </div>
+              </div>
+
+              <div class="sep"></div>
+              <div class="timeline-canvas-wrap" id="a_tlWrap" title="Click to jump. Drag to scrub. Wheel to zoom.">
+                <canvas id="a_timeline" width="1200" height="160"></canvas>
+              </div>
+
+              <div class="sep"></div>
+              <div class="hint">
+                Tips: <span class="kbd">Click</span> jump, <span class="kbd">Drag</span> scrub, <span class="kbd">Wheel</span> zoom.
+                When keyboard locked: <span class="kbd">Space</span> play/pause, <span class="kbd">←/→</span> nudge time.
+              </div>
+              <div class="sep"></div>
+              <div class="hint">
+                Curve: <b style="color:#34d399">green = mouth (M)</b>
+              </div>
+            </div>
+
+            <div class="sep"></div>
+            <div class="mouthbox">
+              <div class="row" style="justify-content:space-between">
+                <div class="row">
+                  <span class="chip">M: <b id="a_mLabel">0</b></span>
+                </div>
+                <div class="row">
+                  <button id="a_btnAddKF" class="btn-good" disabled>Add keyframe</button>
+                  <button id="a_btnAddNeutral" disabled>Add neutral</button>
+                  <button id="a_btnExport" disabled>Extract preset</button>
+                </div>
+              </div>
+
+              <div class="hint">Mouth (0–255)</div>
+              <input id="a_mouth" type="range" min="0" max="255" value="0" disabled />
+
+              <div class="hint">Neutral adds a keyframe at the current time with M = 0 and Move = 0.</div>
+            </div>
+
+            <div class="sep"></div>
+            <div class="row" style="justify-content:space-between">
+              <span class="chip">Keyframes (newest on top)</span>
+              <button id="a_btnCopyExport" disabled>Copy export</button>
+            </div>
+            <div class="sep"></div>
+            <div class="klist" id="a_kfList"></div>
+
+            <div class="sep"></div>
+            <div class="row" style="justify-content:space-between">
+              <span class="chip">Log</span>
+              <button id="a_btnClearLog">Clear log</button>
+            </div>
+            <div class="sep"></div>
+            <div class="log" id="a_log"></div>
+          </div>
+        </div>
+
+        <!-- RIGHT: export + import-to-edit -->
+        <div class="card">
+          <div class="hd">
+            <div class="title">
+              <b>Presets</b>
+              <span>Export + “Paste → Edit” loader</span>
+            </div>
+            <span class="chip">Format: <b>PRESET JSON</b></span>
+          </div>
+          <div class="bd">
+            <div class="hint" style="margin-bottom:10px">
+              Paste a preset here and click <b>Load into editor</b> to edit it.
+              If the preset has <span class="kbd">audioUrl</span> (like <span class="kbd">TalkingInYourSleep.mp3</span>) it will auto-load audio too.
+              <br><br>
+              <b>Movement update:</b> keyframes may include <span class="kbd">mv</span> (0–255). Old presets still work (mv defaults to 0).
+            </div>
+
+            <div class="row">
+              <button id="a_btnLoadPreset" class="btn-primary">Load into editor</button>
+              <button id="a_btnClearImport">Clear</button>
+              <span class="chip">Audio URL: <b id="a_importAudioUrl">—</b></span>
+            </div>
+
+            <div class="sep"></div>
+            <textarea id="a_importBox" placeholder="Paste preset here (const PRESET = {...}; or just {...})"></textarea>
+
+            <div class="sep"></div>
+            <div class="row" style="justify-content:space-between">
+              <span class="chip">Export (copy/paste)</span>
+              <span class="chip">Includes: <b>name + audioUrl + keyframes</b></span>
+            </div>
+            <div class="sep"></div>
+            <textarea id="a_exportBox" placeholder="Export appears here..." readonly></textarea>
+
+            <div class="sep"></div>
+            <div class="hint">
+              Local test note: if your page is <span class="kbd">file://</span> it may not load audioUrl reliably.
+              Use VS Code Live Server so it’s <span class="kbd">http://localhost</span>.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== SHOWS TAB ========== -->
+    <div id="paneShows" class="hidden">
+      <div class="grid">
+        <!-- LEFT: shows -->
+        <div class="card">
+          <div class="hd">
+            <div class="title">
+              <b>Shows</b>
+              <span>Built-in presets + your saved presets</span>
+            </div>
+            <div class="row">
+              <span class="chip">Preset: <b id="s_activePresetName">none</b></span>
+              <span class="chip">Time: <b id="s_timeNow">0.000s</b></span>
+              <span class="chip">M: <b id="s_mNow">0</b></span>
+              <span class="chip">Move: <b id="s_mvNow">0</b></span>
+            </div>
+          </div>
+
+          <div class="bd">
+            <div class="row">
+              <input id="s_search" type="text" placeholder="Search presets..." style="flex:1;min-width:200px" />
+              <select id="s_presetSelect" style="flex:1;min-width:240px"></select>
+              <button id="s_btnUsePreset" class="btn-primary">Use</button>
+              <button id="s_btnEditInAnimate" disabled>Edit in Animate</button>
+              <button id="s_btnDeletePreset" class="btn-bad" disabled>Delete</button>
+            </div>
+
+            <div class="sep"></div>
+            <div class="timeline-wrap">
+              <div class="row" style="justify-content:space-between">
+                <div class="row">
+                  <button id="s_btnPlayPause" class="btn-primary" disabled>Start show</button>
+                  <button id="s_btnStop" disabled>Stop</button>
+                  <button id="s_btnKbLock" disabled>Lock keyboard controls</button>
+                </div>
+                <div class="row">
+                  <span class="chip">Speed: <b id="s_speedLabel">1.00×</b></span>
+                  <select id="s_speedSel" disabled>
+                    <option value="0.25">0.25×</option>
+                    <option value="0.5">0.50×</option>
+                    <option value="0.75">0.75×</option>
+                    <option value="1" selected>1.00×</option>
+                    <option value="1.25">1.25×</option>
+                    <option value="1.5">1.50×</option>
+                    <option value="2">2.00×</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="sep"></div>
+              <div class="row" style="justify-content:space-between">
+                <div class="row">
+                  <span class="chip">Audio (auto): <b id="s_audioName">none</b></span>
+                  <span class="chip">Duration: <b id="s_durLabel">0.000s</b></span>
+                  <span class="chip">Audio URL: <b id="s_audioUrlLabel">—</b></span>
+                </div>
+                <div class="row">
+                  <button id="s_btnReloadAudio">Reload audio</button>
+                </div>
+              </div>
+
+              <div class="sep"></div>
+              <div class="hint" id="s_audioHint">
+                If the preset has an audioUrl (like <span class="kbd">TalkingInYourSleep.mp3</span>), it auto-loads without uploading.
+                If audio fails, make sure the mp3 is next to index.html and you’re running via a server (VS Code Live Server recommended).
+              </div>
+
+              <div class="sep"></div>
+              <div class="timeline-canvas-wrap" id="s_tlWrap" title="Click to jump while stopped. While playing, it follows the playhead.">
+                <canvas id="s_timeline" width="1200" height="160"></canvas>
+              </div>
+
+              <div class="sep"></div>
+              <div class="hint">
+                Curve: <b style="color:#34d399">green = mouth (M)</b> · <b style="color:#5aa2ff">blue = move</b>
+              </div>
+            </div>
+
+            <div class="sep"></div>
+            <!-- Serial panel (Shows) -->
+            <div class="timeline-wrap">
+              <div class="row" style="justify-content:space-between">
+                <div class="row">
+                  <button id="s_btnConnect" class="btn-good">Connect Arduino</button>
+                  <span class="chip">Serial: <b id="s_serialStatus">not connected</b></span>
+                  <button id="s_btnTestSend" disabled>Test send</button>
+                </div>
+                <div class="row">
+                  <span class="chip">Baud</span>
+                  <select id="s_baudSel">
+                    <option value="9600">9600</option>
+                    <option value="57600">57600</option>
+                    <option value="115200" selected>115200</option>
+                  </select>
+
+                  <span class="chip">Send as</span>
+                  <select id="s_outMode">
+                    <option value="raw" selected>Raw M (0–255)</option>
+                    <option value="angle">Servo angle (=M, clamp 0–180)</option>
+                    <option value="range">Map M → range</option>
+                  </select>
+                  <input id="s_outMin" type="number" value="0" style="width:90px" />
+                  <input id="s_outMax" type="number" value="180" style="width:90px" />
+
+                  <span class="chip">Protocol</span>
+                  <select id="s_proto">
+                    <option value="single" selected>Single (mouth only)</option>
+                    <option value="dual">Dual (mouth,move)</option>
+                  </select>
+
+                  <span class="chip">Hz: <b id="s_hzLabel">30</b></span>
+                  <input id="s_hz" type="number" min="1" max="120" value="30" style="width:90px" />
+                </div>
+              </div>
+
+              <!-- NEW: blink during show -->
+              <div class="sep"></div>
+              <div class="row" style="justify-content:space-between">
+                <div class="row">
+                  <label class="chip" style="cursor:pointer">
+                    <input id="s_blinkEnable" type="checkbox" style="margin:0" checked />
+                    <b>Blink during show</b>
+                  </label>
+                  <span class="chip">Every: <b id="s_blinkEveryLabel">6–12s</b></span>
+                  <span class="chip">CMD: <b id="s_blinkCmdPreview">CMD:BLINK</b></span>
+                </div>
+                <div class="row">
+                  <span class="chip">Min</span>
+                  <input id="s_blinkMin" type="number" min="0.2" step="0.1" value="6" style="width:90px" />
+                  <span class="chip">Max</span>
+                  <input id="s_blinkMax" type="number" min="0.2" step="0.1" value="12" style="width:90px" />
+                  <input id="s_blinkCmd" type="text" value="CMD:BLINK" style="width:160px" />
+                </div>
+              </div>
+
+              <div class="sep"></div>
+              <div class="hint">
+                If your Arduino sketch supports blink, this will send <span class="kbd">CMD:BLINK\n</span> at random intervals while the show plays (to blink all servos/eyelids during the performance).
+              </div>
+            </div>
+
+            <div class="sep"></div>
+
+            <div class="row">
+              <input id="s_neckEnable" type="checkbox" style="margin:0" checked />
+              <b>Randomize neck during show</b>
+            </div>
+            <div class="row" style="gap:8px;flex-wrap:wrap">
+              <span class="chip">Every: <b id="s_neckEveryLabel">2–4s</b></span>
+              <span class="chip">Range: <b id="s_neckRangeLabel">60–190</b></span>
+            </div>
+            <div class="row" style="gap:8px">
+              <label>Min (sec):</label>
+              <input id="s_neckMin" type="number" min="0.2" step="0.1" value="2" style="width:90px" />
+              <label>Max (sec):</label>
+              <input id="s_neckMax" type="number" min="0.2" step="0.1" value="4" style="width:90px" />
+            </div>
+            <div class="row" style="gap:8px">
+              <label>Min position:</label>
+              <input id="s_neckMinPos" type="number" min="0" max="255" step="1" value="60" style="width:90px" />
+              <label>Max position:</label>
+              <input id="s_neckMaxPos" type="number" min="0" max="255" step="1" value="190" style="width:90px" />
+            </div>
+            <div class="hint">
+              If your Arduino sketch supports neck servo, this will move the neck to random positions at random intervals while the show plays.
+                Dual protocol sends: <span class="kbd">mouth,move\n</span> • Actions send: <span class="kbd">CMD:SLEEP\n</span>
+              </div>
+            </div>
+
+            <div class="sep"></div>
+            <div class="row" style="justify-content:space-between">
+              <span class="chip">Import preset (optional)</span>
+              <button id="s_btnAddPreset" class="btn-good">Add/Replace preset</button>
+            </div>
+            <div class="sep"></div>
+            <textarea id="s_importBox" placeholder="Paste your export here (const PRESET = {...}; block)"></textarea>
+            <div class="sep"></div>
+            <div class="hint">
+              You don’t need this for built-in shows. This is only for adding more shows or replacing the built-in one with your exact keyframes.
+            </div>
+
+            <div class="sep"></div>
+            <div class="row" style="justify-content:space-between">
+              <span class="chip">Log</span>
+              <button id="s_btnClearLog">Clear log</button>
+            </div>
+            <div class="sep"></div>
+            <div class="log" id="s_log"></div>
+          </div>
+        </div>
+
+        <!-- RIGHT: Arduino / protocol help -->
+        <div class="card">
+          <div class="hd">
+            <div class="title">
+              <b>Arduino quick code</b>
+              <span>Reads mouth OR mouth,move OR CMD:SLEEP / CMD:IDLE / CMD:BLINK</span>
+            </div>
+            <span class="chip">Format: <b>123\n</b> • <b>123,45\n</b> • <b>CMD:SLEEP\n</b></span>
+          </div>
+          <div class="bd">
+<pre class="log" style="height:auto;max-height:520px;white-space:pre;overflow:auto;">// See the full Arduino sketch you uploaded.
+// NOTE: This HTML now also sends CMD:BLINK during shows (optional).</pre>
+            <div class="sep"></div>
+            <div class="hint">
+              If you’re on Windows + Chrome/Edge, Web Serial works. If audio fails on file://, use Live Server so it’s http://localhost.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== ACTIONS TAB ========== -->
+    <div id="paneActions" class="hidden">
+      <div class="grid">
+        <div class="card">
+          <div class="hd">
+            <div class="title">
+              <b>Animatronic Controls (Actions)</b>
+              <span>Sleep / Idle / Blink control over Serial</span>
+            </div>
+            <div class="row">
+              <span class="chip">Shows Serial: <b id="x_showsSerial">unknown</b></span>
+              <span class="chip">Animate Serial: <b id="x_animSerial">unknown</b></span>
+            </div>
+          </div>
+          <div class="bd">
+            <div class="hint">
+              These buttons send command lines like <span class="kbd">CMD:SLEEP</span> to your Arduino.
+              <br>
+              Works best using the <b>Shows</b> serial connection (since that’s what’s streaming the animation).
+            </div>
+
+            <div class="sep"></div>
+
+            <div class="row">
+              <span class="chip">Send to</span>
+              <select id="x_target">
+                <option value="auto" selected>Auto (prefer Shows)</option>
+                <option value="shows">Shows connection</option>
+                <option value="animate">Animate connection</option>
+                <option value="both">Both</option>
+              </select>
+
+              <button id="x_btnSleep" class="btn-bad">Sleep</button>
+              <button id="x_btnIdle" class="btn-good">Idle</button>
+              <button id="x_btnBlink" class="btn-primary">Blink</button>
+
+              <button id="x_btnCenter" class="">Center (optional)</button>
+              <button id="x_btnNeckCenter" class="">Neck Center</button>
+            </div>
+
+            <div class="sep"></div>
+
+            <div class="row">
+              <input id="x_customCmd" type="text" placeholder="Custom command (ex: CMD:SLEEP)" style="flex:1;min-width:220px" />
+              <button id="x_btnSendCustom" class="btn-primary">Send</button>
+            </div>
+
+            <div class="sep"></div>
+
+            <div class="row" style="justify-content:space-between">
+              <span class="chip">Actions Log</span>
+              <button id="x_btnClearLog">Clear</button>
+            </div>
+            <div class="sep"></div>
+            <div class="log" id="x_log"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="hd">
+            <div class="title">
+              <b>What Sleep / Idle should do</b>
+              <span>Arduino behavior (recommended)</span>
+            </div>
+          </div>
+          <div class="bd">
+            <div class="hint">
+              <b>Sleep:</b> centers all servos + closes eyelids. No blink.
+              <br>
+              <b>Idle:</b> centers all servos + occasional blink.
+              <br>
+              <b>Blink:</b> instant blink (one-time) while staying in current mode.
+              <br><br>
+              The Arduino sketch should boot into <b>Sleep</b> automatically.
+            </div>
+            <div class="sep"></div>
+            <div class="hint">
+              If your eyelids are reversed, swap open/closed angles or flip the servo direction in the Arduino constants.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+<script>
+(() => {
+  // ==================
+  // Shared Serial (ONE connection for Shows + Animate + Actions)
+  // ==================
+  // We keep a single WebSerial port/writer so connecting once works across the whole app.
+  let sharedSerial = null;
+  function sharedSerialLog(msg){
+    // fan-out to whichever log panels exist at the moment
+    try{ sLog(msg); }catch{}
+    try{ aLog(msg); }catch{}
+    try{ xLog(msg); }catch{}
+  }
+  function getSharedSerial(){
+    if (!sharedSerial) sharedSerial = new SerialController(sharedSerialLog);
+    return sharedSerial;
+  }
+  function refreshSerialUIAll(){
+    try{ sSetSerialUI(); }catch{}
+    try{ aSetSerialUI(); }catch{}
+    try{ xSetSerialUI && xSetSerialUI(); }catch{}
+  }
+
+
+  // =========================================================
+  // Built-in presets (ALWAYS available)
+  // =========================================================
+  // IMPORTANT NOTE ABOUT YOUR HUGE "Talking In Your Sleep" KEYFRAMES:
+  // The keyframe list you pasted in chat got truncated (it literally cuts off mid-array),
+  // so I cannot safely embed the full keyframes here without you pasting the complete JSON.
+  // BUT: this controller already supports your workflow:
+  //   Shows → paste your FULL "const PRESET = {...}" into Import preset → Add/Replace preset.
+  //
+  // I also kept the built-in auto-lipsync preset below so the show still works immediately.
+  const BUILTIN_PRESETS = [
+
+    {
+      builtin: true,
+      name: "Talking in Your Sleep (Keyframes)",
+      audioUrl: "TalkingInYourSleep.mp3",
+      keyframes: [{"t":29.008,"m":0},{"t":29.101,"m":255},{"t":29.297,"m":0},{"t":29.391,"m":255},{"t":29.51,"m":0},{"t":29.597,"m":255},{"t":29.898,"m":255},{"t":29.992,"m":0},{"t":30.094,"m":255},{"t":30.203,"m":0},{"t":30.286,"m":255},{"t":30.8,"m":255},{"t":30.913,"m":0},{"t":30.989,"m":255},{"t":31.099,"m":0},{"t":31.193,"m":255},{"t":31.414,"m":255},{"t":31.505,"m":0},{"t":31.606,"m":255},{"t":31.715,"m":255},{"t":31.795,"m":0},{"t":31.892,"m":255},{"t":31.95,"m":0},{"t":32.008,"m":255},{"t":32.099,"m":255},{"t":32.2,"m":0},{"t":36.295,"m":0},{"t":36.404,"m":255},{"t":36.595,"m":0},{"t":36.715,"m":255},{"t":37.193,"m":255},{"t":37.294,"m":0},{"t":37.407,"m":255},{"t":37.512,"m":0},{"t":37.61,"m":255},{"t":37.711,"m":0},{"t":37.791,"m":255},{"t":38.099,"m":0},{"t":38.287,"m":255},{"t":38.41,"m":0},{"t":38.491,"m":255},{"t":38.803,"m":255},{"t":39.089,"m":0},{"t":39.208,"m":255},{"t":39.506,"m":0},{"t":39.611,"m":255},{"t":39.691,"m":0},{"t":43.193,"m":0},{"t":43.395,"m":255},{"t":43.602,"m":0},{"t":43.692,"m":255},{"t":43.906,"m":0},{"t":44,"m":255},{"t":44.189,"m":0},{"t":44.294,"m":255},{"t":44.497,"m":255},{"t":44.598,"m":0},{"t":44.718,"m":255},{"t":44.899,"m":0},{"t":45.004,"m":255},{"t":45.508,"m":255},{"t":45.592,"m":0},{"t":45.686,"m":255},{"t":45.907,"m":0},{"t":46.001,"m":255},{"t":46.088,"m":0},{"t":46.186,"m":255},{"t":46.483,"m":255},{"t":46.603,"m":0},{"t":46.7,"m":255},{"t":47.19,"m":0},{"t":51.103,"m":0},{"t":51.201,"m":255},{"t":51.404,"m":0},{"t":51.494,"m":255},{"t":51.592,"m":0},{"t":51.697,"m":255},{"t":51.893,"m":0},{"t":52.099,"m":0},{"t":52.197,"m":255},{"t":52.299,"m":0},{"t":52.404,"m":255},{"t":52.599,"m":0},{"t":52.697,"m":255},{"t":52.803,"m":0},{"t":53.097,"m":0},{"t":53.209,"m":255},{"t":53.307,"m":0},{"t":53.398,"m":255},{"t":53.441,"m":0},{"t":53.499,"m":255},{"t":53.702,"m":0},{"t":53.8,"m":255},{"t":54.01,"m":0},{"t":54.303,"m":0},{"t":54.405,"m":255},{"t":54.592,"m":0},{"t":58.482,"m":0},{"t":58.594,"m":255},{"t":58.703,"m":0},{"t":58.804,"m":255},{"t":58.986,"m":0},{"t":59.203,"m":0},{"t":59.301,"m":255},{"t":59.5,"m":0},{"t":59.591,"m":255},{"t":59.797,"m":0},{"t":59.898,"m":255},{"t":60.105,"m":0},{"t":60.409,"m":0},{"t":60.503,"m":255},{"t":60.696,"m":0},{"t":62.001,"m":0},{"t":62.193,"m":255},{"t":62.392,"m":0},{"t":62.497,"m":255},{"t":62.693,"m":0},{"t":62.889,"m":0},{"t":63.005,"m":255},{"t":63.204,"m":0},{"t":63.313,"m":255},{"t":63.49,"m":0},{"t":63.592,"m":255},{"t":63.704,"m":0},{"t":63.791,"m":255},{"t":63.979,"m":0},{"t":64.103,"m":0},{"t":64.208,"m":255},{"t":64.412,"m":0},{"t":65.796,"m":0},{"t":65.905,"m":255},{"t":66.101,"m":0},{"t":66.21,"m":255},{"t":66.59,"m":0},{"t":66.699,"m":255},{"t":66.807,"m":0},{"t":66.909,"m":255},{"t":67.086,"m":0},{"t":67.213,"m":0},{"t":67.394,"m":255},{"t":67.611,"m":0},{"t":67.708,"m":0},{"t":67.799,"m":255},{"t":67.909,"m":0},{"t":69.586,"m":0},{"t":69.705,"m":255},{"t":69.887,"m":0},{"t":70.003,"m":255},{"t":70.09,"m":0},{"t":70.191,"m":255},{"t":70.398,"m":0},{"t":70.492,"m":255},{"t":70.692,"m":0},{"t":70.812,"m":255},{"t":70.997,"m":0},{"t":71.29,"m":0},{"t":71.403,"m":255},{"t":71.602,"m":0},{"t":71.707,"m":0},{"t":71.798,"m":255},{"t":71.906,"m":0},{"t":71.997,"m":255},{"t":72.211,"m":0},{"t":72.301,"m":255},{"t":72.396,"m":0},{"t":72.501,"m":255},{"t":72.602,"m":0},{"t":72.689,"m":255},{"t":72.798,"m":0},{"t":72.892,"m":255},{"t":73.497,"m":255},{"t":73.599,"m":0},{"t":74.217,"m":0},{"t":74.398,"m":255},{"t":74.601,"m":0},{"t":74.706,"m":0},{"t":74.804,"m":255},{"t":74.992,"m":0},{"t":75.412,"m":0},{"t":75.507,"m":255},{"t":75.598,"m":0},{"t":75.706,"m":255},{"t":75.909,"m":0},{"t":76.203,"m":0},{"t":76.297,"m":255},{"t":76.416,"m":0},{"t":76.485,"m":255},{"t":76.973,"m":255},{"t":77.092,"m":0},{"t":78.813,"m":0},{"t":78.998,"m":255},{"t":79.096,"m":0},{"t":79.19,"m":255},{"t":79.299,"m":0},{"t":79.396,"m":255},{"t":79.61,"m":0},{"t":79.9,"m":0},{"t":79.998,"m":255},{"t":80.107,"m":0},{"t":80.19,"m":255},{"t":80.255,"m":0},{"t":80.299,"m":255},{"t":80.491,"m":0},{"t":81.802,"m":0},{"t":81.889,"m":255},{"t":82.107,"m":0},{"t":82.197,"m":255},{"t":82.393,"m":0},{"t":82.788,"m":0},{"t":82.893,"m":255},{"t":82.991,"m":0},{"t":83.118,"m":255},{"t":83.31,"m":0},{"t":83.596,"m":0},{"t":83.694,"m":255},{"t":83.908,"m":0},{"t":83.998,"m":0},{"t":84.096,"m":255},{"t":84.509,"m":0},{"t":86.299,"m":0},{"t":86.404,"m":255},{"t":86.6,"m":0},{"t":86.705,"m":255},{"t":86.806,"m":0},{"t":86.893,"m":255},{"t":87.104,"m":0},{"t":87.289,"m":0},{"t":87.409,"m":255},{"t":87.492,"m":0},{"t":87.593,"m":255},{"t":87.648,"m":0},{"t":87.709,"m":255},{"t":87.901,"m":0},{"t":88.093,"m":0},{"t":88.307,"m":255},{"t":88.503,"m":0},{"t":88.597,"m":255},{"t":88.712,"m":0},{"t":88.802,"m":255},{"t":89.002,"m":0},{"t":89.107,"m":0},{"t":89.194,"m":255},{"t":89.411,"m":0},{"t":89.491,"m":0},{"t":89.592,"m":255},{"t":89.813,"m":0},{"t":90.205,"m":0},{"t":90.295,"m":255},{"t":90.494,"m":0},{"t":90.59,"m":255},{"t":90.794,"m":0},{"t":90.991,"m":0},{"t":91.096,"m":255},{"t":91.199,"m":0},{"t":91.297,"m":255},{"t":91.706,"m":0},{"t":95.795,"m":0},{"t":95.9,"m":255},{"t":96.1,"m":0},{"t":96.299,"m":0},{"t":96.404,"m":255},{"t":96.603,"m":0},{"t":96.694,"m":255},{"t":96.792,"m":0},{"t":96.9,"m":255},{"t":96.961,"m":0},{"t":97.008,"m":255},{"t":97.218,"m":0},{"t":97.287,"m":255},{"t":97.494,"m":0},{"t":97.599,"m":255},{"t":97.7,"m":0},{"t":97.798,"m":255},{"t":97.997,"m":0},{"t":98.204,"m":0},{"t":98.291,"m":255},{"t":98.513,"m":0},{"t":98.803,"m":0},{"t":98.893,"m":255},{"t":99.1,"m":0},{"t":103.289,"m":0},{"t":103.387,"m":255},{"t":103.601,"m":0},{"t":103.702,"m":255},{"t":103.89,"m":0},{"t":104.003,"m":255},{"t":104.097,"m":0},{"t":104.195,"m":255},{"t":104.405,"m":0},{"t":104.905,"m":0},{"t":105.006,"m":255},{"t":105.101,"m":0},{"t":105.206,"m":255},{"t":105.297,"m":0},{"t":105.399,"m":255},{"t":105.489,"m":0},{"t":105.598,"m":255},{"t":105.696,"m":0},{"t":105.812,"m":255},{"t":106.402,"m":0},{"t":110.592,"m":0},{"t":110.701,"m":255},{"t":110.802,"m":0},{"t":110.889,"m":255},{"t":110.998,"m":0},{"t":111.11,"m":255},{"t":111.302,"m":0},{"t":111.4,"m":0},{"t":111.505,"m":255},{"t":111.598,"m":0},{"t":111.695,"m":255},{"t":111.782,"m":0},{"t":111.887,"m":255},{"t":111.985,"m":0},{"t":112.094,"m":255},{"t":112.304,"m":0},{"t":112.402,"m":255},{"t":112.507,"m":0},{"t":112.594,"m":255},{"t":112.713,"m":0},{"t":112.797,"m":255},{"t":112.996,"m":0},{"t":113.094,"m":255},{"t":113.294,"m":0},{"t":113.504,"m":0},{"t":113.595,"m":255},{"t":114.106,"m":0},{"t":117.704,"m":0},{"t":117.795,"m":255},{"t":118.005,"m":0},{"t":118.099,"m":255},{"t":118.299,"m":0},{"t":118.509,"m":0},{"t":118.592,"m":255},{"t":118.708,"m":0},{"t":118.81,"m":255},{"t":119.096,"m":0},{"t":119.212,"m":255},{"t":119.252,"m":0},{"t":119.303,"m":255},{"t":119.487,"m":0},{"t":119.687,"m":0},{"t":119.803,"m":255},{"t":120,"m":0},{"t":121.502,"m":0},{"t":121.604,"m":255},{"t":121.691,"m":0},{"t":121.807,"m":255},{"t":121.999,"m":0},{"t":122.104,"m":0},{"t":122.199,"m":255},{"t":122.38,"m":0},{"t":122.485,"m":0},{"t":122.586,"m":255},{"t":122.796,"m":0},{"t":122.887,"m":255},{"t":122.999,"m":0},{"t":123.1,"m":255},{"t":123.292,"m":0},{"t":123.408,"m":255},{"t":123.713,"m":0},{"t":125.09,"m":0},{"t":125.213,"m":255},{"t":125.39,"m":0},{"t":125.492,"m":255},{"t":125.691,"m":0},{"t":125.905,"m":0},{"t":125.988,"m":255},{"t":126.198,"m":0},{"t":126.289,"m":255},{"t":126.499,"m":0},{"t":126.608,"m":255},{"t":126.709,"m":0},{"t":126.807,"m":255},{"t":126.999,"m":0},{"t":127.209,"m":0},{"t":127.303,"m":255},{"t":127.515,"m":0},{"t":128.899,"m":0},{"t":129.004,"m":255},{"t":129.21,"m":0},{"t":129.297,"m":255},{"t":129.401,"m":0},{"t":129.495,"m":255},{"t":129.701,"m":0},{"t":129.792,"m":255},{"t":129.901,"m":0},{"t":130.009,"m":255},{"t":130.096,"m":0},{"t":130.209,"m":255},{"t":130.39,"m":0},{"t":130.712,"m":0},{"t":130.803,"m":255},{"t":131.002,"m":0},{"t":131.107,"m":0},{"t":131.19,"m":255},{"t":131.298,"m":0},{"t":131.403,"m":255},{"t":131.599,"m":0},{"t":131.7,"m":255},{"t":131.791,"m":0},{"t":131.889,"m":255},{"t":132.008,"m":0},{"t":132.091,"m":255},{"t":132.204,"m":0},{"t":132.298,"m":255},{"t":132.5,"m":0},{"t":132.696,"m":255},{"t":132.899,"m":0},{"t":133.098,"m":0},{"t":133.595,"m":0},{"t":133.7,"m":255},{"t":133.901,"m":0},{"t":134.198,"m":0},{"t":134.304,"m":255},{"t":134.492,"m":0},{"t":134.804,"m":0},{"t":134.905,"m":255},{"t":135.014,"m":0},{"t":135.101,"m":255},{"t":135.209,"m":0},{"t":135.307,"m":255},{"t":135.492,"m":0},{"t":135.608,"m":255},{"t":135.805,"m":0},{"t":135.903,"m":255},{"t":135.993,"m":0},{"t":136.109,"m":255},{"t":136.316,"m":0},{"t":138.293,"m":0},{"t":138.398,"m":255},{"t":138.503,"m":0},{"t":138.597,"m":255},{"t":138.717,"m":0},{"t":138.793,"m":255},{"t":138.991,"m":0},{"t":139.103,"m":255},{"t":139.295,"m":0},{"t":139.4,"m":255},{"t":139.494,"m":0},{"t":139.592,"m":255},{"t":139.628,"m":0},{"t":139.694,"m":255},{"t":139.893,"m":0},{"t":140.307,"m":0},{"t":141.089,"m":0},{"t":141.198,"m":255},{"t":141.411,"m":0},{"t":141.506,"m":0},{"t":141.596,"m":255},{"t":141.789,"m":0},{"t":142.198,"m":0},{"t":142.307,"m":255},{"t":142.394,"m":0},{"t":142.51,"m":255},{"t":142.702,"m":0},{"t":142.807,"m":255},{"t":143.01,"m":0},{"t":143.104,"m":255},{"t":143.195,"m":0},{"t":143.303,"m":255},{"t":143.39,"m":0},{"t":143.492,"m":255},{"t":143.709,"m":0},{"t":145.702,"m":0},{"t":145.797,"m":255},{"t":145.909,"m":0},{"t":145.999,"m":255},{"t":146.105,"m":0},{"t":146.21,"m":255},{"t":146.409,"m":0},{"t":146.503,"m":255},{"t":146.71,"m":0},{"t":146.797,"m":255},{"t":146.905,"m":0},{"t":146.992,"m":255},{"t":147.1,"m":0},{"t":147.202,"m":255},{"t":147.408,"m":0},{"t":148.412,"m":0},{"t":148.502,"m":255},{"t":148.698,"m":0},{"t":148.996,"m":0},{"t":149.104,"m":255},{"t":149.296,"m":0},{"t":149.601,"m":0},{"t":149.691,"m":255},{"t":149.807,"m":0},{"t":149.894,"m":255},{"t":150.108,"m":0},{"t":150.202,"m":255},{"t":150.391,"m":0},{"t":150.492,"m":255},{"t":150.59,"m":0},{"t":150.71,"m":255},{"t":150.797,"m":0},{"t":150.902,"m":255},{"t":151.108,"m":0},{"t":153.104,"m":0},{"t":153.195,"m":255},{"t":153.3,"m":0},{"t":153.398,"m":255},{"t":153.496,"m":0},{"t":153.612,"m":255},{"t":153.8,"m":0},{"t":153.898,"m":255},{"t":154.104,"m":0},{"t":154.199,"m":255},{"t":154.3,"m":0},{"t":154.391,"m":255},{"t":154.492,"m":0},{"t":154.594,"m":255},{"t":154.789,"m":0},{"t":155.892,"m":0},{"t":156.004,"m":255},{"t":156.189,"m":0},{"t":156.392,"m":0},{"t":156.493,"m":255},{"t":156.683,"m":0},{"t":156.998,"m":0},{"t":157.092,"m":255},{"t":157.201,"m":0},{"t":157.306,"m":255},{"t":157.491,"m":0},{"t":157.607,"m":255},{"t":157.799,"m":0},{"t":157.904,"m":255},{"t":158.002,"m":0},{"t":158.096,"m":255},{"t":158.143,"m":0},{"t":158.201,"m":255},{"t":158.255,"m":0},{"t":158.303,"m":255},{"t":158.594,"m":0},{"t":160.402,"m":0},{"t":160.504,"m":255},{"t":160.692,"m":0},{"t":160.797,"m":255},{"t":160.899,"m":0},{"t":161.004,"m":255},{"t":161.2,"m":0},{"t":161.294,"m":0},{"t":161.406,"m":255},{"t":161.515,"m":0},{"t":161.599,"m":255},{"t":161.697,"m":0},{"t":161.794,"m":255},{"t":161.907,"m":0},{"t":162.008,"m":255},{"t":162.189,"m":0},{"t":162.399,"m":0},{"t":162.497,"m":255},{"t":162.599,"m":0},{"t":162.704,"m":255},{"t":162.802,"m":0},{"t":162.907,"m":255},{"t":163.099,"m":0},{"t":163.312,"m":0},{"t":163.403,"m":255},{"t":163.603,"m":0},{"t":163.708,"m":255},{"t":163.9,"m":0},{"t":164.306,"m":0},{"t":164.4,"m":255},{"t":164.502,"m":0},{"t":164.607,"m":255},{"t":164.806,"m":0},{"t":164.886,"m":0},{"t":164.995,"m":255},{"t":165.201,"m":0},{"t":165.299,"m":255},{"t":165.507,"m":0},{"t":170.003,"m":0},{"t":170.105,"m":255},{"t":170.299,"m":0},{"t":170.393,"m":0},{"t":170.498,"m":255},{"t":170.708,"m":0},{"t":170.803,"m":255},{"t":170.998,"m":0},{"t":171.107,"m":0},{"t":171.212,"m":255},{"t":171.386,"m":0},{"t":171.491,"m":0},{"t":171.6,"m":255},{"t":171.694,"m":0},{"t":171.788,"m":255},{"t":171.996,"m":0},{"t":172.094,"m":0},{"t":172.203,"m":255},{"t":172.304,"m":0},{"t":172.402,"m":255},{"t":172.587,"m":0},{"t":172.797,"m":0},{"t":172.902,"m":255},{"t":173.007,"m":0},{"t":173.112,"m":255},{"t":173.306,"m":0},{"t":177.195,"m":0},{"t":177.289,"m":255},{"t":177.398,"m":0},{"t":177.499,"m":255},{"t":177.699,"m":0},{"t":177.804,"m":0},{"t":177.894,"m":255},{"t":178.097,"m":0},{"t":178.217,"m":255},{"t":178.403,"m":0},{"t":178.497,"m":255},{"t":178.598,"m":0},{"t":178.692,"m":255},{"t":178.895,"m":0},{"t":179.113,"m":0},{"t":179.207,"m":255},{"t":179.511,"m":0},{"t":180.786,"m":0},{"t":180.895,"m":255},{"t":181.098,"m":0},{"t":181.203,"m":255},{"t":181.393,"m":0},{"t":181.599,"m":0},{"t":181.69,"m":255},{"t":181.911,"m":0},{"t":182.005,"m":255},{"t":182.215,"m":0},{"t":182.299,"m":255},{"t":182.353,"m":0},{"t":182.4,"m":255},{"t":182.599,"m":0},{"t":182.712,"m":0},{"t":182.81,"m":255},{"t":183.094,"m":0},{"t":184.493,"m":0},{"t":184.601,"m":255},{"t":184.797,"m":0},{"t":184.902,"m":255},{"t":185.111,"m":0},{"t":185.292,"m":0},{"t":185.404,"m":255},{"t":185.6,"m":0},{"t":185.705,"m":255},{"t":185.9,"m":0},{"t":186.009,"m":255},{"t":186.038,"m":0},{"t":186.096,"m":255},{"t":186.299,"m":0},{"t":186.509,"m":0},{"t":186.6,"m":255},{"t":186.906,"m":0},{"t":188.206,"m":0},{"t":188.3,"m":255},{"t":188.499,"m":0},{"t":188.615,"m":255},{"t":188.706,"m":0},{"t":188.811,"m":255},{"t":188.909,"m":0},{"t":189.01,"m":255},{"t":189.043,"m":0},{"t":189.108,"m":255},{"t":189.3,"m":0},{"t":189.405,"m":255},{"t":189.514,"m":0},{"t":189.59,"m":255},{"t":189.807,"m":0},{"t":189.905,"m":0},{"t":190.198,"m":0},{"t":190.3,"m":255},{"t":190.495,"m":0},{"t":190.597,"m":255},{"t":190.662,"m":0},{"t":190.709,"m":255},{"t":190.803,"m":0},{"t":190.905,"m":255},{"t":190.999,"m":0},{"t":191.093,"m":255},{"t":191.298,"m":0},{"t":191.406,"m":255},{"t":191.511,"m":0},{"t":191.598,"m":255},{"t":191.805,"m":0},{"t":191.903,"m":0},{"t":192.001,"m":255},{"t":192.595,"m":0},{"t":192.995,"m":0},{"t":193.093,"m":255},{"t":193.317,"m":0},{"t":193.397,"m":255},{"t":193.607,"m":0},{"t":194.114,"m":0},{"t":194.194,"m":255},{"t":194.31,"m":0},{"t":194.404,"m":255},{"t":194.607,"m":0},{"t":194.701,"m":255},{"t":194.904,"m":0},{"t":195.005,"m":255},{"t":195.096,"m":0},{"t":195.197,"m":255},{"t":195.299,"m":0},{"t":195.397,"m":255},{"t":195.799,"m":0},{"t":197.604,"m":0},{"t":197.705,"m":255},{"t":197.817,"m":0},{"t":197.89,"m":255},{"t":198.002,"m":0},{"t":198.096,"m":255},{"t":198.298,"m":0},{"t":198.389,"m":255},{"t":198.494,"m":0},{"t":198.599,"m":255},{"t":198.806,"m":0},{"t":198.9,"m":255},{"t":198.94,"m":0},{"t":198.998,"m":255},{"t":199.295,"m":0},{"t":200.395,"m":0},{"t":200.496,"m":255},{"t":200.71,"m":0},{"t":200.797,"m":0},{"t":200.902,"m":255},{"t":201.098,"m":0},{"t":201.503,"m":0},{"t":201.608,"m":255},{"t":201.695,"m":0},{"t":201.797,"m":255},{"t":201.992,"m":0},{"t":202.101,"m":255},{"t":202.297,"m":0},{"t":202.405,"m":255},{"t":202.492,"m":0},{"t":202.605,"m":255},{"t":202.717,"m":0},{"t":202.786,"m":255},{"t":203.007,"m":0},{"t":205.01,"m":0},{"t":205.1,"m":255},{"t":205.3,"m":0},{"t":205.39,"m":255},{"t":205.495,"m":0},{"t":205.604,"m":255},{"t":205.713,"m":0},{"t":205.807,"m":255},{"t":206.01,"m":0},{"t":206.093,"m":255},{"t":206.206,"m":0},{"t":206.311,"m":255},{"t":206.407,"m":0},{"t":206.494,"m":255},{"t":206.694,"m":0},{"t":207.796,"m":0},{"t":207.904,"m":255},{"t":208.094,"m":0},{"t":208.203,"m":0},{"t":208.297,"m":255},{"t":208.612,"m":0},{"t":208.899,"m":0},{"t":208.993,"m":255},{"t":209.109,"m":0},{"t":209.21,"m":255},{"t":209.402,"m":0},{"t":209.496,"m":255},{"t":209.699,"m":0},{"t":209.794,"m":255},{"t":210.003,"m":0},{"t":210.097,"m":255},{"t":210.209,"m":0},{"t":210.293,"m":255},{"t":210.499,"m":0},{"t":212.503,"m":0},{"t":212.608,"m":255},{"t":212.695,"m":0},{"t":212.807,"m":255},{"t":212.898,"m":0},{"t":213.01,"m":255},{"t":213.196,"m":0},{"t":213.305,"m":255},{"t":213.493,"m":0},{"t":213.602,"m":255},{"t":213.645,"m":0},{"t":213.696,"m":255},{"t":213.801,"m":0},{"t":213.906,"m":255},{"t":214.011,"m":0},{"t":215.196,"m":0},{"t":215.302,"m":255},{"t":215.501,"m":0},{"t":215.805,"m":0},{"t":215.899,"m":255},{"t":216.089,"m":0},{"t":216.394,"m":0},{"t":216.499,"m":255},{"t":216.586,"m":0},{"t":216.713,"m":255},{"t":216.803,"m":0},{"t":216.905,"m":255},{"t":217.104,"m":0},{"t":217.205,"m":255},{"t":217.31,"m":0},{"t":217.397,"m":255},{"t":217.502,"m":0},{"t":217.593,"m":255},{"t":217.796,"m":0},{"t":219.895,"m":0},{"t":219.997,"m":255},{"t":220.098,"m":0},{"t":220.196,"m":255},{"t":220.305,"m":0},{"t":220.392,"m":255},{"t":220.598,"m":0},{"t":220.7,"m":255},{"t":220.892,"m":0},{"t":220.986,"m":255},{"t":221.034,"m":0},{"t":221.099,"m":255},{"t":221.208,"m":0},{"t":221.309,"m":255},{"t":221.501,"m":0},{"t":222.614,"m":0},{"t":222.701,"m":255},{"t":222.904,"m":0},{"t":223.107,"m":0},{"t":223.205,"m":255},{"t":223.411,"m":0},{"t":223.799,"m":0},{"t":223.904,"m":255},{"t":223.996,"m":0},{"t":224.098,"m":255},{"t":224.293,"m":0},{"t":224.402,"m":255},{"t":224.598,"m":0},{"t":224.695,"m":255},{"t":224.797,"m":0},{"t":224.902,"m":255},{"t":224.992,"m":0},{"t":225.09,"m":255},{"t":225.311,"m":0},{"t":227.295,"m":0},{"t":227.389,"m":255},{"t":227.596,"m":0},{"t":227.704,"m":255},{"t":227.892,"m":0},{"t":228.015,"m":0},{"t":228.106,"m":255},{"t":228.294,"m":0},{"t":228.407,"m":255},{"t":228.497,"m":0},{"t":228.599,"m":255},{"t":228.689,"m":0},{"t":228.794,"m":255},{"t":229.002,"m":0},{"t":230.191,"m":0},{"t":230.307,"m":255},{"t":230.506,"m":0},{"t":230.607,"m":0},{"t":230.694,"m":255},{"t":230.892,"m":0},{"t":231.214,"m":0},{"t":231.298,"m":255},{"t":231.508,"m":0},{"t":231.602,"m":255},{"t":231.809,"m":0},{"t":231.903,"m":255},{"t":232.102,"m":0},{"t":232.203,"m":255},{"t":232.314,"m":0},{"t":232.397,"m":255},{"t":232.506,"m":0},{"t":232.603,"m":255}],
+      autoLipSync: false
+    },
+    {
+      builtin: true,
+      name: "Who Can It Be Now",
+      audioUrl: "WhoCanItBeNow.mp3",
+      keyframes: [
+    {
+      "t": 0,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 18,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 18.098,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 18.197,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 18.258,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 18.347,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 18.557,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 18.604,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 18.704,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 18.8,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 18.849,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 18.947,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 19.252,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 19.296,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 19.398,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 19.449,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 19.508,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 19.606,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 19.798,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 19.844,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 19.952,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 20.008,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 20.257,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 20.353,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 20.402,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 20.449,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 20.749,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 21.999,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 22.052,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 22.157,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 22.304,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 22.353,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 22.502,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 23.8,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 23.858,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 23.947,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 24.008,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 24.109,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 24.207,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 24.254,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 24.352,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 24.504,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 24.55,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 24.648,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 24.751,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 24.802,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 24.895,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 24.955,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 24.999,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 25.102,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 26.004,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 26.044,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 26.151,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 26.198,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 26.305,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 26.356,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 26.401,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 26.748,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 26.852,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 26.905,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 27.006,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 27.15,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 27.197,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 27.404,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 27.603,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 27.647,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 27.748,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 27.904,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 27.957,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 28.053,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 28.1,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 28.256,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 29.653,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 29.697,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 29.807,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 29.849,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 29.953,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 29.997,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 30.409,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 31.351,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 31.4,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 31.556,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 31.649,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 31.708,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 31.794,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 31.847,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 31.896,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 31.997,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 32.057,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 32.102,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 32.253,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 32.356,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 32.407,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 32.501,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 32.599,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 32.655,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 32.956,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 33.655,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 33.699,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 33.797,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 33.851,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 33.902,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 34.05,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 34.096,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 34.15,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 34.346,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 34.502,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 34.56,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 34.651,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 34.744,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 34.798,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 34.898,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 35.005,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 35.054,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 35.355,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 35.397,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 35.748,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 35.795,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 36.152,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 37.358,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 37.405,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 37.498,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 37.601,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 37.65,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 37.757,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 37.799,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 38.005,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 39.149,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 39.2,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 39.302,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 39.395,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 39.444,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 39.549,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 39.601,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 39.652,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 39.752,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 39.801,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 39.901,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 40.002,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 40.046,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 40.196,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 40.307,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 40.352,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 40.557,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 41.255,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 41.299,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 41.395,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 41.455,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 41.499,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 41.655,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 42.252,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 42.297,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 42.397,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 42.455,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 42.558,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 42.649,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 42.7,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 42.849,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 43.008,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 43.057,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 43.307,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 43.349,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 43.405,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 43.807,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 44.799,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 44.853,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 44.955,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 45.105,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 45.156,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 45.245,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 45.301,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 45.35,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 45.45,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 46.954,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 47.003,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 47.098,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 47.152,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 47.206,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 47.25,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 47.301,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 47.406,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 47.499,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 47.548,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 47.653,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 47.702,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 47.747,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 47.947,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 48.052,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 48.097,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 48.197,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 48.444,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 48.5,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 48.707,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 48.752,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 48.847,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 48.901,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 48.945,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 49.043,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 49.148,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 49.197,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 49.752,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 49.847,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 49.906,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 50.344,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 50.4,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 52.344,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 52.403,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 52.51,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 52.55,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 52.804,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 52.848,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 52.95,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 52.999,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 53.7,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 53.747,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 53.803,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 54.094,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 56.101,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 56.153,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 56.257,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 56.348,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 56.395,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 56.5,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 56.6,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 56.653,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 56.756,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 56.805,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 56.852,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 57.449,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 57.507,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 57.554,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 57.901,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 57.999,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 59.956,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 59.998,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 60.107,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 60.154,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 60.207,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 60.303,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 60.406,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 60.448,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 60.551,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 60.602,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 60.651,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 61.246,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 61.302,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 61.358,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 61.9,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 61.949,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 64.057,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 64.102,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 64.204,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 64.253,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 64.356,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 64.505,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 64.549,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 64.65,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 64.699,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 64.752,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 65.102,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 65.151,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 65.203,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 65.298,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 65.405,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 65.454,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 65.541,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 65.744,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 65.798,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 65.847,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 65.9,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 66.407,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 66.446,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 66.498,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 66.654,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 67.85,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 67.901,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 67.997,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 68.058,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 68.154,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 68.249,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 68.298,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 68.548,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 68.653,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 69.694,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 69.753,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 69.848,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 69.904,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 69.965,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 70.058,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 70.196,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 70.249,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 70.354,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 70.403,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 70.45,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 70.647,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 70.745,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 70.801,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 70.906,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 70.955,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 71.104,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 71.149,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 72.003,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 72.045,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 72.153,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 72.202,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 72.75,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 72.854,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 73.056,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 73.102,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 73.196,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 73.296,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 73.345,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 73.445,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 73.599,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 73.653,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 74.006,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 74.046,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 74.102,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 74.396,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 74.445,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 75.647,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 75.699,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 75.752,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 75.794,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 75.852,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 75.897,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 76,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 77.398,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 77.449,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 77.55,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 77.599,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 77.65,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 77.75,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 77.955,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 78,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 78.105,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 78.149,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 78.194,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 78.296,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 78.347,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 78.452,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 78.504,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 78.55,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 78.653,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 79.305,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 79.347,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 79.452,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 79.499,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 79.607,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 79.803,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 79.847,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 79.952,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 80.052,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 80.099,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 80.4,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 80.451,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 80.558,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 80.6,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 80.704,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 80.748,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 80.797,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 81.044,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 81.1,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 81.154,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 81.2,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 81.296,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 81.398,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 81.457,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 81.551,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 81.698,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 81.754,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 81.947,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 82.05,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 83.156,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 83.205,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 83.296,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 83.398,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 83.45,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 83.552,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 83.597,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 83.657,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 83.702,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 84.1,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 84.196,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 85.056,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 85.1,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 85.198,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 85.249,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 85.303,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 85.403,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 85.499,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 85.553,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 85.602,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 85.702,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 85.744,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 85.8,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 85.902,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 86.052,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 86.096,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 86.203,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 86.303,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 86.348,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 86.45,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 87.002,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 87.049,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 87.152,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 87.208,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 87.252,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 87.348,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 87.452,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 87.499,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 87.595,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 87.697,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 87.742,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 88.005,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 88.098,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 88.145,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 88.206,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 88.299,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 88.353,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 88.397,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 88.596,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 88.697,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 88.799,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 88.848,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 88.951,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 89.154,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 89.2,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 89.305,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 89.398,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 89.445,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 89.647,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 89.755,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 91.052,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 91.099,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 91.204,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 91.25,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 91.351,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 91.4,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 91.546,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 91.647,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 92.699,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 92.753,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 92.855,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 92.9,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 93.149,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 93.205,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 93.254,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 93.599,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 93.697,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 93.752,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 93.852,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 93.906,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 93.946,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 94.055,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 94.302,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 94.351,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 94.454,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 94.603,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 94.648,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 94.753,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 94.804,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 94.853,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 94.953,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 95.054,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 95.1,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 95.795,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 95.853,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 95.902,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 96.354,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 96.454,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 98.203,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 98.252,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 98.347,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 98.396,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 98.454,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 98.547,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 98.655,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 98.694,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 98.799,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 98.858,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 99.552,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 99.601,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 99.655,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 100.102,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 100.195,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 102.007,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 102.046,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 102.144,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 102.203,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 102.247,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 102.35,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 102.453,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 102.502,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 102.595,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 102.651,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 103.303,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 103.347,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 103.396,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 103.804,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 103.907,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 105.857,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 105.899,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 105.999,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 106.046,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 106.156,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 106.2,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 106.312,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 106.356,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 106.4,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 107.058,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 107.105,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 107.154,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 107.501,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 107.592,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 109.647,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 109.703,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 109.947,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 110.048,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 110.101,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 110.202,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 110.251,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 110.347,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 110.398,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 110.449,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 110.65,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 110.748,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 110.855,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 110.902,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 111.005,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 111.105,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 111.151,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 111.243,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 111.399,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 111.448,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 111.546,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 111.6,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 111.647,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 111.754,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 111.847,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 111.901,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 111.945,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 112.052,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 112.104,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 112.15,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 112.405,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 112.507,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 113.403,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 113.454,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 113.557,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 113.706,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 113.753,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 113.852,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 114.002,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 114.051,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 114.158,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 114.197,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 114.251,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 114.349,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 114.449,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 114.503,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 114.611,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 114.809,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 114.854,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 115.049,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 115.157,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 117.296,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 117.349,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 117.447,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 117.501,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 117.555,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 117.655,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 117.692,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 117.75,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 117.85,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 117.951,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 117.999,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 118.104,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 118.151,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 118.202,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 118.394,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 118.501,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 118.751,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 118.798,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 118.91,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 118.956,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 119.05,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 119.101,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 119.155,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 119.348,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 119.448,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 119.563,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 119.602,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 120.005,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 120.105,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 121.053,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 121.102,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 121.202,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 121.251,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 121.357,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 121.451,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 121.499,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 121.602,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 121.649,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 121.754,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 121.903,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 121.947,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 122.057,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 122.151,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 122.199,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 122.549,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 122.654,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 125.849,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 125.898,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 125.944,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 125.996,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 126.301,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 126.404,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 155.252,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 155.299,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 156.648,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 156.7,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 156.751,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 156.845,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 156.898,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 156.95,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 157.05,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 157.155,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 157.192,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 157.302,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 157.358,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 157.407,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 158.05,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 158.101,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 158.148,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 158.55,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 158.654,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 160.497,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 160.552,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 160.653,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 160.748,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 160.802,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 160.899,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 161.053,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 161.097,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 161.197,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 161.304,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 161.351,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 161.957,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 161.999,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 162.053,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 162.354,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 162.45,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 164.302,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 164.347,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 164.454,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 164.547,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 164.596,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 164.701,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 164.853,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 164.902,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 165.707,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 165.751,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 165.795,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 166.202,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 166.299,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 168.147,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 168.189,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 168.298,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 168.398,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 168.447,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 168.547,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 168.594,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 168.654,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 168.738,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 168.857,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 168.904,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 169.498,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 169.558,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 169.598,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 171.3,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 171.398,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 177.647,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 177.696,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 177.796,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 177.845,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 177.899,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 178.001,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 178.095,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 178.148,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 178.248,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 178.3,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 178.344,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 179.004,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 179.05,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 179.104,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 179.345,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 179.447,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 182.353,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 182.397,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 182.498,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 182.547,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 182.598,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 183.053,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 183.148,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 183.195,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 183.349,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 183.445,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 185.456,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 185.503,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 185.608,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 185.652,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 185.745,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 185.948,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 185.999,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 186.094,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 186.451,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 186.498,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 186.556,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 186.605,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 186.693,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 186.859,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 186.892,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 187.006,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 191.497,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 191.544,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 191.859,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 191.907,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 191.954,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 192.403,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 192.455,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 192.499,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 192.592,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 192.898,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 192.949,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 193.996,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 194.052,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 194.108,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 194.252,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 194.367,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 198.804,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 198.851,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 199.002,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 199.049,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 199.096,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 199.748,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 199.797,
+      "m": 0,
+      "mv": 0
+    },
+    {
+      "t": 199.841,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 203.05,
+      "m": 255,
+      "mv": 0
+    },
+    {
+      "t": 203.304,
+      "m": 0,
+      "mv": 0
+    }
+  ],
+  onlyMouth: true
+    }
+  ];
+
+  const LS_USER_PRESETS_KEY = "animatronic_user_presets_v2";
+
+  // =========================================================
+  // Helpers
+  // =========================================================
+  const $ = (id) => document.getElementById(id);
+  function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
+  function fmt(t){ return (Math.round(t*1000)/1000).toFixed(3); }
+  function nowStamp(){
+    const d = new Date();
+    const hh = String(d.getHours()).padStart(2,'0');
+    const mm = String(d.getMinutes()).padStart(2,'0');
+    const ss = String(d.getSeconds()).padStart(2,'0');
+    return `[${hh}:${mm}:${ss}]`;
+  }
+
+  function extractJsonObjectFromText(text){
+    const start = text.indexOf("{");
+    const end = text.lastIndexOf("}");
+    if (start < 0 || end < 0 || end <= start) throw new Error("Could not find JSON object in text.");
+    const jsonLike = text.slice(start, end+1);
+    return JSON.parse(jsonLike);
+  }
+
+  // Back-compat: mv can also appear as move / movement in pasted presets
+  function normalizePreset(p){
+    return {
+      builtin: !!p.builtin,
+      name: String(p.name || "Untitled"),
+      audioUrl: String(p.audioUrl || ""),
+      keyframes: Array.isArray(p.keyframes) ? p.keyframes
+        .filter(k => k && typeof k.t === "number" && typeof k.m === "number")
+        .map(k => {
+          const mvRaw =
+            (typeof k.mv === "number") ? k.mv :
+            (typeof k.move === "number") ? k.move :
+            (typeof k.movement === "number") ? k.movement :
+            0;
+          return {
+            t: Number(k.t),
+            m: clamp(Math.round(k.m),0,255),
+            mv: clamp(Math.round(mvRaw),0,255)
+          };
+        })
+        .sort((a,b)=>a.t-b.t)
+        : [],
+      autoLipSync: !!p.autoLipSync,
+      lipSync: {
+        gain: Number(p?.lipSync?.gain ?? 2.0),
+        floor: Number(p?.lipSync?.floor ?? 0.02),
+        smooth: Number(p?.lipSync?.smooth ?? 0.35),
+      }
+    };
+  }
+
+  function loadUserPresets(){
+    try{
+      const raw = localStorage.getItem(LS_USER_PRESETS_KEY);
+      if (!raw) return [];
+      const arr = JSON.parse(raw);
+      if (!Array.isArray(arr)) return [];
+      return arr.map(normalizePreset);
+    }catch{
+      return [];
+    }
+  }
+
+  function saveUserPresets(arr){
+    localStorage.setItem(LS_USER_PRESETS_KEY, JSON.stringify(arr.map(normalizePreset)));
+  }
+
+  function getAllPresets(){
+    const user = loadUserPresets();
+    const map = new Map();
+    for (const p of BUILTIN_PRESETS.map(normalizePreset)) map.set(p.name, p);
+    for (const p of user.map(normalizePreset)) map.set(p.name, p); // override
+    return Array.from(map.values()).sort((a,b)=>a.name.localeCompare(b.name));
+  }
+
+  function isUserPreset(name){
+    const user = loadUserPresets();
+    return user.some(p => p.name === name);
+  }
+
+  function getPresetByName(name){
+    return getAllPresets().find(p => p.name === name) || null;
+  }
+
+  // Generic interpolator for a field ("m" or "mv")
+  function getValAtTime(keyframes, t, field, fallback=0){
+    if (!keyframes || keyframes.length === 0) return fallback;
+    const k = keyframes;
+    const f0 = (k[0] && typeof k[0][field] === "number") ? k[0][field] : fallback;
+    const fN = (k[k.length-1] && typeof k[k.length-1][field] === "number") ? k[k.length-1][field] : fallback;
+
+    if (t <= k[0].t) return f0;
+    if (t >= k[k.length-1].t) return fN;
+
+    for (let i=0;i<k.length-1;i++){
+      const a = k[i], b = k[i+1];
+      if (t >= a.t && t <= b.t){
+        const dt = b.t - a.t;
+        if (dt <= 0) return (typeof a[field] === "number") ? a[field] : fallback;
+        const va = (typeof a[field] === "number") ? a[field] : fallback;
+        const vb = (typeof b[field] === "number") ? b[field] : fallback;
+        const f = (t - a.t) / dt;
+        return Math.round(va + (vb - va) * f);
+      }
+    }
+    return fallback;
+  }
+
+  function mapOutput(mode, m, outMin, outMax){
+    m = clamp(Math.round(m), 0, 255);
+    if (mode === "raw") return m;
+    if (mode === "angle") return clamp(m, 0, 180);
+    const a = Number(outMin);
+    const b = Number(outMax);
+    const v = a + (b - a) * (m / 255);
+    return Math.round(v);
+  }
+
+  // =========================================================
+  // Shared Web Serial controller
+  // =========================================================
+  class SerialController {
+    constructor(onLog){
+      this.port = null;
+      this.writer = null;
+      this.connected = false;
+      this.onLog = onLog || (()=>{});
+      this.textEncoder = new TextEncoder();
+    }
+    supported(){
+      return ("serial" in navigator);
+    }
+    async connect(baud){
+      if (!this.supported()){
+        alert("Web Serial not supported. Use Chrome/Edge on desktop.");
+        return false;
+      }
+      try{
+        this.port = await navigator.serial.requestPort();
+        await this.port.open({ baudRate: Number(baud) });
+        this.writer = this.port.writable.getWriter();
+        this.connected = true;
+        this.onLog(`Serial connected (${baud}).`);
+        return true;
+      }catch(e){
+        this.onLog(`Serial connect failed: ${e?.message || e}`);
+        this.connected = false;
+        this.port = null;
+        this.writer = null;
+        return false;
+      }
+    }
+    async disconnect(){
+      try{
+        if (this.writer){
+          try{ await this.writer.close(); }catch{}
+          try{ this.writer.releaseLock(); }catch{}
+          this.writer = null;
+        }
+        if (this.port){
+          try{ await this.port.close(); }catch{}
+          this.port = null;
+        }
+      }finally{
+        this.connected = false;
+        this.onLog("Serial disconnected.");
+      }
+    }
+    async sendLine(line){
+      if (!this.connected || !this.writer) return;
+      try{
+        await this.writer.write(this.textEncoder.encode(line));
+      }catch(e){
+        this.onLog(`Serial write error: ${e?.message || e}`);
+      }
+    }
+  }
+
+  // =========================================================
+  // Tabs
+  // =========================================================
+  const tabAnimate = $("tabAnimate");
+  const tabShows = $("tabShows");
+  const tabActions = $("tabActions");
+  const paneAnimate = $("paneAnimate");
+  const paneShows = $("paneShows");
+  const paneActions = $("paneActions");
+  const globalStatus = $("globalStatus");
+
+  function setTab(which){
+    const anim = (which === "animate");
+    const shows = (which === "shows");
+    const actions = (which === "actions");
+
+    paneAnimate.classList.toggle("hidden", !anim);
+    paneShows.classList.toggle("hidden", !shows);
+    paneActions.classList.toggle("hidden", !actions);
+
+    tabAnimate.classList.toggle("active", anim);
+    tabShows.classList.toggle("active", shows);
+    tabActions.classList.toggle("active", actions);
+  }
+  tabAnimate.addEventListener("click", () => setTab("animate"));
+  tabShows.addEventListener("click", () => setTab("shows"));
+  tabActions.addEventListener("click", () => setTab("actions"));
+
+  // =========================================================
+  // ANIMATE TAB
+  // =========================================================
+  const a = {
+    audio: new Audio(),
+    audioReady: false,
+    audioObjectUrl: null,
+    duration: 0,
+    viewStart: 0,
+    viewEnd: 10,
+    isDragging: false,
+    keyboardLocked: false,
+    keyframes: [], // {id,t,m,mv,created}
+    nextId: 1,
+    serial: null,
+    liveSend: true,
+    lastSent: "",
+    // When true, Move and Neck editing are disabled in Animate
+    onlyMouth: false,
+  };
+
+  const A = {
+    audioFile: $("a_audioFile"),
+    audioName: $("a_audioName"),
+    timeNow: $("a_timeNow"),
+    durLabel: $("a_durLabel"),
+    timeInput: $("a_timeInput"),
+    btnGo: $("a_btnGo"),
+    btnPlayPause: $("a_btnPlayPause"),
+    btnKbLock: $("a_btnKbLock"),
+    speedSel: $("a_speedSel"),
+    speedLabel: $("a_speedLabel"),
+    nudgeStep: $("a_nudgeStep"),
+    nudgeLabel: $("a_nudgeLabel"),
+    zoomSel: $("a_zoomSel"),
+    zoomLabel: $("a_zoomLabel"),
+    btnNudgeBack: $("a_btnNudgeBack"),
+    btnNudgeFwd: $("a_btnNudgeFwd"),
+    mouth: $("a_mouth"),
+    mLabel: $("a_mLabel"),
+    btnAddKF: $("a_btnAddKF"),
+    btnAddNeutral: $("a_btnAddNeutral"),
+    btnClearKF: $("a_btnClearKF"),
+    btnExport: $("a_btnExport"),
+    btnCopyExport: $("a_btnCopyExport"),
+    kfList: $("a_kfList"),
+    kfCount: $("a_kfCount"),
+    exportBox: $("a_exportBox"),
+    importBox: $("a_importBox"),
+    btnLoadPreset: $("a_btnLoadPreset"),
+    btnClearImport: $("a_btnClearImport"),
+    importAudioUrl: $("a_importAudioUrl"),
+    tlWrap: $("a_tlWrap"),
+    canvas: $("a_timeline"),
+    ctx: $("a_timeline").getContext("2d"),
+    logEl: $("a_log"),
+    btnClearLog: $("a_btnClearLog"),
+
+    btnConnect: $("a_btnConnect"),
+    serialStatus: $("a_serialStatus"),
+    baudSel: $("a_baudSel"),
+    outMode: $("a_outMode"),
+    outMin: $("a_outMin"),
+    outMax: $("a_outMax"),
+    proto: $("a_proto"),
+    btnTestSend: $("a_btnTestSend"),
+    liveSend: $("a_liveSend"),
+  };
+
+  a.audio.preload = "auto";
+  a.audio.crossOrigin = "anonymous";
+
+  function aLog(msg){
+    A.logEl.textContent += `${nowStamp()} ${msg}\n`;
+    A.logEl.scrollTop = A.logEl.scrollHeight;
+  }
+
+  a.serial = getSharedSerial();
+  refreshSerialUIAll();
+
+  function aSetSerialUI(){
+    A.serialStatus.textContent = a.serial.connected ? "connected" : "not connected";
+    A.serialStatus.style.color = a.serial.connected ? "#34d399" : "";
+    A.btnConnect.textContent = a.serial.connected ? "Disconnect Arduino" : "Connect Arduino";
+    A.btnConnect.className = a.serial.connected ? "btn-bad" : "btn-good";
+    A.btnTestSend.disabled = !a.serial.connected;
+  }
+
+  async function aToggleSerial(){
+    if (a.serial.connected) await a.serial.disconnect();
+    else await a.serial.connect(A.baudSel.value);
+    aSetSerialUI();
+    xRefreshSerialBadges();
+  }
+
+  function aSendCurrentValues(force=false){
+    if (!a.serial.connected) return;
+    if (!a.liveSend && !force) return;
+
+    const m = Number(A.mouth.value || 0);
+
+    const outM = mapOutput(A.outMode.value, m, A.outMin.value, A.outMax.value);
+
+    const line = `${outM}\n`;
+
+    if (!force && line === a.lastSent) return;
+    a.lastSent = line;
+    a.serial.sendLine(line);
+  }
+
+  function aSetKeyboardLockUI(){
+    A.btnKbLock.textContent = a.keyboardLocked ? "Unlock keyboard controls" : "Lock keyboard controls";
+    A.btnKbLock.style.borderColor = a.keyboardLocked ? "rgba(52,211,153,.55)" : "rgba(255,255,255,.10)";
+    A.btnKbLock.style.color = a.keyboardLocked ? "#34d399" : "";
+  }
+
+  function aRefreshEnabled(){
+    const enabled = a.audioReady;
+
+    A.btnPlayPause.disabled = !enabled;
+    A.btnKbLock.disabled = !enabled;
+
+    A.speedSel.disabled = !enabled;
+    A.nudgeStep.disabled = !enabled;
+    A.zoomSel.disabled = !enabled;
+    A.btnNudgeBack.disabled = !enabled;
+    A.btnNudgeFwd.disabled = !enabled;
+
+    A.timeInput.disabled = !enabled;
+    A.btnGo.disabled = !enabled;
+
+    A.mouth.disabled = !enabled;
+    A.btnAddKF.disabled = !enabled;
+    A.btnAddNeutral.disabled = !enabled;
+
+    const hasKf = a.keyframes.length > 0;
+    A.btnClearKF.disabled = !(enabled && hasKf);
+    A.btnExport.disabled = !(enabled && hasKf);
+    A.btnCopyExport.disabled = !(A.exportBox.value.trim().length > 0);
+
+    A.kfCount.textContent = String(a.keyframes.length);
+  }
+
+  // Toggle "Only Mouth" mode in Animate editor (kept for compatibility).
+  function aSetOnlyMouth(only){
+    a.onlyMouth = !!only;
+    aLog(`Only mouth mode: ${a.onlyMouth ? "ON" : "OFF"}`);
+  }
+
+  function aEnsureViewContainsTime(t){
+    if (!a.duration || a.duration <= 0) return;
+    if (t < a.viewStart || t > a.viewEnd){
+      const span = a.viewEnd - a.viewStart;
+      const center = clamp(t, 0, a.duration);
+      a.viewStart = clamp(center - span/2, 0, Math.max(0, a.duration - span));
+      a.viewEnd = clamp(a.viewStart + span, 0, a.duration);
+    }
+  }
+
+  function aSetViewFromZoom(){
+    if (!a.duration || a.duration <= 0) return;
+    const zoom = Number(A.zoomSel.value || 1);
+    A.zoomLabel.textContent = `${zoom.toFixed(1)}×`;
+
+    const baseSpan = Math.min(a.duration, 12);
+    const span = clamp(baseSpan / zoom, 0.3, a.duration);
+    const center = clamp(a.audio.currentTime || 0, 0, a.duration);
+
+    a.viewStart = clamp(center - span/2, 0, Math.max(0, a.duration - span));
+    a.viewEnd = clamp(a.viewStart + span, 0, a.duration);
+  }
+
+  function aTimeToX(t){
+    const w = A.canvas.width;
+    const span = (a.viewEnd - a.viewStart) || 1;
+    return ((t - a.viewStart) / span) * w;
+  }
+  function aXToTime(x){
+    const w = A.canvas.width;
+    const span = (a.viewEnd - a.viewStart) || 1;
+    return a.viewStart + (x / w) * span;
+  }
+
+  function aGetAtTime(t, field){
+    const k = a.keyframes.map(k => ({t:k.t, m:k.m, mv:k.mv})).sort((x,y)=>x.t-y.t);
+    return getValAtTime(k, t, field, 0);
+  }
+
+  function aRender(){
+    const ctx = A.ctx;
+    const w = A.canvas.width;
+    const h = A.canvas.height;
+
+    ctx.clearRect(0,0,w,h);
+    ctx.fillStyle = "rgba(0,0,0,.25)";
+    ctx.fillRect(0,0,w,h);
+
+    const mid = Math.floor(h * 0.52);
+
+    ctx.fillStyle = "rgba(255,255,255,.08)";
+    ctx.fillRect(0, mid, w, 1);
+
+    const span = (a.viewEnd - a.viewStart) || 1;
+    let tick = 0.1;
+    if (span > 20) tick = 1;
+    else if (span > 10) tick = 0.5;
+    else if (span > 5) tick = 0.25;
+    else if (span > 2) tick = 0.1;
+    else if (span > 1) tick = 0.05;
+    else tick = 0.02;
+
+    ctx.strokeStyle = "rgba(255,255,255,.08)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    const first = Math.floor(a.viewStart / tick) * tick;
+    for (let t = first; t <= a.viewEnd + tick; t += tick){
+      const x = aTimeToX(t);
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, h);
+    }
+    ctx.stroke();
+
+    ctx.fillStyle = "rgba(231,238,252,.75)";
+    ctx.font = "12px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace";
+    const labelEvery = (tick <= 0.05) ? 5 : 2;
+    let idx = 0;
+    for (let t = first; t <= a.viewEnd + tick; t += tick){
+      if (idx % labelEvery === 0){
+        const x = aTimeToX(t);
+        ctx.fillText(fmt(t)+"s", x + 4, 14);
+      }
+      idx++;
+    }
+
+    // audio bar
+    if (a.audioReady){
+      const ct = clamp(a.audio.currentTime || 0, 0, a.duration);
+      ctx.fillStyle = "rgba(90,162,255,.10)";
+      ctx.fillRect(0, 20, w, mid - 30);
+
+      if (ct >= a.viewStart && ct <= a.viewEnd){
+        const x = aTimeToX(ct);
+        ctx.fillStyle = "rgba(90,162,255,.28)";
+        ctx.fillRect(0, 20, x, mid - 30);
+      }
+    } else {
+      ctx.fillStyle = "rgba(147,164,199,.25)";
+      ctx.fillRect(0, 20, w, mid - 30);
+      ctx.fillStyle = "rgba(231,238,252,.65)";
+      ctx.fillText("Upload audio to begin", 12, 44);
+    }
+
+    // curves
+    const curveTop = mid + 10;
+    const curveBottom = h - 14;
+    const curveH = curveBottom - curveTop;
+
+    ctx.fillStyle = "rgba(52,211,153,.06)";
+    ctx.fillRect(0, curveTop, w, curveH);
+
+    const samples = 500;
+
+    // mouth curve (green)
+    ctx.strokeStyle = "rgba(52,211,153,.85)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let i=0;i<=samples;i++){
+      const x = (i/samples) * w;
+      const t = aXToTime(x);
+      const m = aGetAtTime(t, "m");
+      const y = curveBottom - (m/255) * curveH;
+      if (i===0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // move curve (blue)
+    ctx.strokeStyle = "rgba(90,162,255,.85)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let i=0;i<=samples;i++){
+      const x = (i/samples) * w;
+      const t = aXToTime(x);
+      const mv = aGetAtTime(t, "mv");
+      const y = curveBottom - (mv/255) * curveH;
+      if (i===0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    // diamonds
+    for (const kf of a.keyframes){
+      if (kf.t < a.viewStart || kf.t > a.viewEnd) continue;
+      const x = aTimeToX(kf.t);
+      const y = curveBottom - (kf.m/255) * curveH;
+
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(Math.PI/4);
+      ctx.fillStyle = "rgba(255,255,255,.88)";
+      ctx.fillRect(-4, -4, 8, 8);
+      ctx.restore();
+    }
+
+    // playhead
+    if (a.audioReady){
+      const ct = clamp(a.audio.currentTime || 0, 0, a.duration);
+      if (ct >= a.viewStart && ct <= a.viewEnd){
+        const x = aTimeToX(ct);
+        ctx.strokeStyle = "rgba(251,113,133,.9)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, h);
+        ctx.stroke();
+      }
+    }
+  }
+
+  function aSetTime(t){
+    if (!a.audioReady) return;
+    t = clamp(t, 0, a.duration || 0);
+    a.audio.currentTime = t;
+    A.timeInput.value = fmt(t);
+    A.timeNow.textContent = `${fmt(t)}s`;
+    aEnsureViewContainsTime(t);
+    aRender();
+  }
+
+  function aAddKeyframe(t, m, mv){
+    t = clamp(t, 0, a.duration || 0);
+    m = clamp(Math.round(m), 0, 255);
+    // Movement removed from Animate: enforce mv = 0.
+    mv = 0;
+
+    const eps = 0.0005;
+    const existing = a.keyframes.findIndex(k => Math.abs(k.t - t) <= eps);
+    if (existing >= 0){
+      a.keyframes[existing].t = t;
+      a.keyframes[existing].m = m;
+      a.keyframes[existing].mv = mv;
+      a.keyframes[existing].created = Date.now();
+    } else {
+      a.keyframes.push({ id: a.nextId++, t, m, mv, created: Date.now() });
+    }
+    aRefreshEnabled();
+    aRebuildKeyframeList();
+    aRender();
+  }
+
+  function aRemoveKeyframeById(id){
+    a.keyframes = a.keyframes.filter(k => k.id !== id);
+    aRefreshEnabled();
+    aRebuildKeyframeList();
+    aRender();
+  }
+
+  function aClearKeyframes(){
+    a.keyframes = [];
+    A.exportBox.value = "";
+    aRefreshEnabled();
+    aRebuildKeyframeList();
+    aRender();
+  }
+
+  function aRebuildKeyframeList(){
+    A.kfList.innerHTML = "";
+    if (a.keyframes.length === 0){
+      const empty = document.createElement("div");
+      empty.className = "hint";
+      empty.textContent = "No keyframes yet. Scrub to a time, set M/Move, click “Add keyframe”.";
+      A.kfList.appendChild(empty);
+      return;
+    }
+    const list = [...a.keyframes].sort((x,y)=> (y.created||0) - (x.created||0));
+    list.forEach((kf) => {
+      const item = document.createElement("div");
+      item.className = "kitem";
+
+      const meta = document.createElement("div");
+      meta.className = "meta";
+
+      const top = document.createElement("div");
+      top.className = "top";
+
+      const tag = document.createElement("span");
+      tag.className = "tag";
+      tag.textContent = `t=${fmt(kf.t)}s`;
+
+      const chipM = document.createElement("span");
+      chipM.className = "chip";
+      chipM.innerHTML = `M: <b>${kf.m}</b>`;
+
+      const chipV = document.createElement("span");
+      chipV.className = "chip";
+      chipV.innerHTML = `Move: <b>${kf.mv ?? 0}</b>`;
+
+      top.appendChild(tag);
+      top.appendChild(chipM);
+      top.appendChild(chipV);
+
+      const bot = document.createElement("div");
+      bot.className = "bot";
+      bot.textContent = "Jump goes to this time.";
+
+      meta.appendChild(top);
+      meta.appendChild(bot);
+
+      const actions = document.createElement("div");
+      actions.className = "actions";
+
+      const btnJump = document.createElement("button");
+      btnJump.textContent = "Jump";
+      btnJump.addEventListener("click", () => aSetTime(kf.t));
+
+      const btnDel = document.createElement("button");
+      btnDel.textContent = "−";
+      btnDel.className = "btn-bad";
+      btnDel.addEventListener("click", () => aRemoveKeyframeById(kf.id));
+
+      actions.appendChild(btnJump);
+      actions.appendChild(btnDel);
+
+      item.appendChild(meta);
+      item.appendChild(actions);
+      A.kfList.appendChild(item);
+    });
+  }
+
+  async function aLoadAudioFromUrl(url, displayName){
+    if (!url) throw new Error("No audioUrl provided.");
+    a.audioReady = false;
+    aRefreshEnabled();
+    aRender();
+
+    a.audio.pause();
+    a.audio.currentTime = 0;
+
+    if (a.audioObjectUrl){
+      URL.revokeObjectURL(a.audioObjectUrl);
+      a.audioObjectUrl = null;
+    }
+
+    a.audio.src = url;
+    A.audioName.textContent = displayName || url;
+
+    await new Promise((resolve, reject) => {
+      const onOk = () => { cleanup(); resolve(); };
+      const onErr = () => { cleanup(); reject(new Error(`Audio failed to load from audioUrl: ${url}`)); };
+      const cleanup = () => {
+        a.audio.removeEventListener("loadedmetadata", onOk);
+        a.audio.removeEventListener("error", onErr);
+      };
+      a.audio.addEventListener("loadedmetadata", onOk, {once:true});
+      a.audio.addEventListener("error", onErr, {once:true});
+      a.audio.load();
+    });
+
+    a.duration = a.audio.duration || 0;
+    A.durLabel.textContent = `${fmt(a.duration)}s`;
+    a.audioReady = true;
+
+    a.audio.playbackRate = Number(A.speedSel.value || 1);
+    A.speedLabel.textContent = `${a.audio.playbackRate.toFixed(2)}×`;
+    A.nudgeLabel.textContent = `${Number(A.nudgeStep.value).toFixed(3)}s`;
+
+    aSetViewFromZoom();
+    aSetTime(0);
+    aRefreshEnabled();
+    aRender();
+    globalStatus.textContent = "Audio loaded (Animate)";
+    aLog(`Loaded audioUrl: ${url}`);
+  }
+
+  function aExportKeyframes(){
+    if (!a.audioReady || a.keyframes.length === 0) return;
+
+    let audioUrl = "";
+    try{
+      const imp = (A.importBox.value || "").trim();
+      if (imp){
+        const obj = extractJsonObjectFromText(imp);
+        if (obj && typeof obj.audioUrl === "string") audioUrl = obj.audioUrl;
+      }
+    }catch{}
+
+    const preset = {
+      name: (A.audioName.textContent && A.audioName.textContent !== "none") ? A.audioName.textContent : "Untitled",
+      audioUrl: audioUrl || "",
+      keyframes: [...a.keyframes]
+        .map(k => ({t: k.t, m: k.m, mv: (k.mv ?? 0)}))
+        .sort((x,y)=>x.t-y.t)
+        .map(k => ({ t: Number(fmt(k.t)), m: k.m, mv: k.mv }))
+    };
+
+    A.exportBox.value =
+`// Paste into Shows → Import preset, then click "Add/Replace preset".
+const PRESET = ${JSON.stringify(preset, null, 2)};`;
+
+    aRefreshEnabled();
+    aLog("Extracted preset to Export box.");
+  }
+
+  // Animate events
+  A.btnClearLog.addEventListener("click", () => A.logEl.textContent = "");
+
+  A.btnConnect.addEventListener("click", aToggleSerial);
+  A.btnTestSend.addEventListener("click", () => aSendCurrentValues(true));
+  A.liveSend.addEventListener("change", () => {
+    a.liveSend = A.liveSend.checked;
+    aLog(`Live send: ${a.liveSend ? "ON" : "OFF"}`);
+  });
+  A.outMode.addEventListener("change", () => aLog(`Output mode: ${A.outMode.value}`));
+  A.baudSel.addEventListener("change", () => aLog(`Baud set to ${A.baudSel.value} (reconnect to apply)`));
+  A.proto.addEventListener("change", () => aLog(`Protocol: ${A.proto.value}`));
+
+  A.audioFile.addEventListener("change", async () => {
+    const file = A.audioFile.files && A.audioFile.files[0];
+    if (!file) return;
+
+    if (a.audioObjectUrl){
+      URL.revokeObjectURL(a.audioObjectUrl);
+      a.audioObjectUrl = null;
+    }
+    a.audioObjectUrl = URL.createObjectURL(file);
+    a.audio.src = a.audioObjectUrl;
+    A.audioName.textContent = file.name;
+    aLog(`Loaded audio: ${file.name}`);
+
+    try{
+      await new Promise((resolve, reject) => {
+        const onOk = () => { cleanup(); resolve(); };
+        const onErr = () => { cleanup(); reject(new Error("Audio failed to load")); };
+        const cleanup = () => {
+          a.audio.removeEventListener("loadedmetadata", onOk);
+          a.audio.removeEventListener("error", onErr);
+        };
+        a.audio.addEventListener("loadedmetadata", onOk, {once:true});
+        a.audio.addEventListener("error", onErr, {once:true});
+        a.audio.load();
+      });
+    }catch(e){
+      aLog(`Audio load error: ${e.message || e}`);
+      a.audioReady = false;
+      aRefreshEnabled();
+      aRender();
+      return;
+    }
+
+    a.duration = a.audio.duration || 0;
+    A.durLabel.textContent = `${fmt(a.duration)}s`;
+    a.audioReady = true;
+
+    a.audio.playbackRate = Number(A.speedSel.value || 1);
+    A.speedLabel.textContent = `${a.audio.playbackRate.toFixed(2)}×`;
+    A.nudgeLabel.textContent = `${Number(A.nudgeStep.value).toFixed(3)}s`;
+
+    aSetViewFromZoom();
+    aSetTime(0);
+
+    aRefreshEnabled();
+    aRender();
+    aRebuildKeyframeList();
+
+    globalStatus.textContent = "Audio loaded (Animate)";
+  });
+
+  A.btnPlayPause.addEventListener("click", async () => {
+    if (!a.audioReady) return;
+    try{
+      if (a.audio.paused){
+        await a.audio.play();
+        A.btnPlayPause.textContent = "Pause";
+        aLog("Playback started.");
+      } else {
+        a.audio.pause();
+        A.btnPlayPause.textContent = "Play";
+        aLog("Playback paused.");
+      }
+    }catch(e){
+      aLog(`Playback error: ${e.message || e}`);
+    }
+  });
+
+  a.audio.addEventListener("ended", () => {
+    A.btnPlayPause.textContent = "Play";
+    aLog("Playback ended.");
+  });
+
+  a.audio.addEventListener("timeupdate", () => {
+    if (!a.audioReady) return;
+    const t = a.audio.currentTime || 0;
+    A.timeNow.textContent = `${fmt(t)}s`;
+    A.timeInput.value = fmt(t);
+    
+    // Update M slider to reflect keyframe values at current time
+    const m = aGetAtTime(t, "m");
+    A.mouth.value = String(m);
+    A.mLabel.textContent = String(m);
+    
+    if (!a.isDragging) aEnsureViewContainsTime(t);
+    aRender();
+  });
+
+  A.speedSel.addEventListener("change", () => {
+    if (!a.audioReady) return;
+    const r = Number(A.speedSel.value || 1);
+    a.audio.playbackRate = r;
+    A.speedLabel.textContent = `${r.toFixed(2)}×`;
+    aLog(`Speed set to ${r.toFixed(2)}×`);
+  });
+
+  A.nudgeStep.addEventListener("change", () => {
+    A.nudgeLabel.textContent = `${Number(A.nudgeStep.value).toFixed(3)}s`;
+  });
+
+  function aNudge(dir, mult=1){
+    if (!a.audioReady) return;
+    const base = Number(A.nudgeStep.value || 0.01);
+    aSetTime((a.audio.currentTime || 0) + dir * base * mult);
+  }
+  A.btnNudgeBack.addEventListener("click", () => aNudge(-1));
+  A.btnNudgeFwd.addEventListener("click", () => aNudge(1));
+
+  A.zoomSel.addEventListener("change", () => {
+    if (!a.audioReady) return;
+    aSetViewFromZoom();
+    aRender();
+  });
+
+  A.btnGo.addEventListener("click", () => {
+    if (!a.audioReady) return;
+    aSetTime(Number(A.timeInput.value || 0));
+  });
+  A.timeInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") A.btnGo.click();
+  });
+
+  A.mouth.addEventListener("input", () => {
+    // Only allow manual slider changes when NOT playing
+    if (!a.audio.paused) return;
+    A.mLabel.textContent = String(A.mouth.value);
+    aRender();
+    aSendCurrentValues(false);
+  });
+
+  A.btnAddKF.addEventListener("click", () => {
+    if (!a.audioReady) return;
+    const t = a.audio.currentTime || 0;
+    const m = Number(A.mouth.value || 0);
+    const mv = 0; // Movement removed from Animate editor
+    aAddKeyframe(t, m, mv);
+    aLog(`Added keyframe t=${fmt(t)}s, M=${m}`);
+  });
+
+  A.btnAddNeutral.addEventListener("click", () => {
+    if (!a.audioReady) return;
+    const t = a.audio.currentTime || 0;
+    aAddKeyframe(t, 0, 0);
+    aLog(`Added NEUTRAL keyframe t=${fmt(t)}s, M=0, Move=0`);
+  });
+
+  A.btnClearKF.addEventListener("click", () => {
+    if (!a.audioReady) return;
+    if (!confirm("Clear all keyframes?")) return;
+    aClearKeyframes();
+    aLog("Cleared all keyframes.");
+  });
+
+  A.btnExport.addEventListener("click", aExportKeyframes);
+
+  A.btnCopyExport.addEventListener("click", async () => {
+    const txt = A.exportBox.value.trim();
+    if (!txt) return;
+    try{
+      await navigator.clipboard.writeText(txt);
+      aLog("Copied export to clipboard.");
+    }catch{
+      A.exportBox.focus(); A.exportBox.select();
+      document.execCommand("copy");
+      aLog("Copied export to clipboard (fallback).");
+    }
+    aRefreshEnabled();
+  });
+
+  A.btnKbLock.addEventListener("click", () => {
+    a.keyboardLocked = !a.keyboardLocked;
+    aSetKeyboardLockUI();
+    aLog(a.keyboardLocked ? "Keyboard controls LOCKED" : "Keyboard controls UNLOCKED");
+  });
+
+  // Animate: load preset into editor (paste → edit)
+  A.btnClearImport.addEventListener("click", () => {
+    A.importBox.value = "";
+    A.importAudioUrl.textContent = "—";
+    aSetOnlyMouth(false);
+  });
+
+  A.btnLoadPreset.addEventListener("click", async () => {
+    const text = (A.importBox.value || "").trim();
+    if (!text){
+      alert("Paste a preset JSON first.");
+      return;
+    }
+    try{
+      const obj = extractJsonObjectFromText(text);
+      const preset = normalizePreset(obj);
+      A.importAudioUrl.textContent = preset.audioUrl || "—";
+
+      a.keyframes = preset.keyframes.map(k => ({
+        id: a.nextId++,
+        t: k.t,
+        m: k.m,
+        mv: 0,
+        created: Date.now()
+      }));
+      // Presets are loaded into the editor as mouth-only.
+      aSetOnlyMouth(true);
+
+      aRebuildKeyframeList();
+      aRefreshEnabled();
+      aRender();
+      aLog(`Loaded preset into editor: ${preset.name} (${preset.keyframes.length} keyframes)`);
+
+      if (preset.audioUrl){
+        try{
+          await aLoadAudioFromUrl(preset.audioUrl, preset.name);
+        }catch(e){
+          aLog(`AudioUrl load failed: ${e.message || e}`);
+          alert("Preset loaded, but audioUrl failed to load. If you're on file://, use VS Code Live Server.");
+        }
+      } else {
+        alert("Preset loaded into editor. No audioUrl in the preset, so upload audio manually.");
+      }
+
+      A.mouth.value = String(aGetAtTime(a.audio.currentTime || 0, "m"));
+      A.mLabel.textContent = String(A.mouth.value);
+    }catch(e){
+      alert("Load failed: " + (e?.message || e));
+    }
+  });
+
+  // Global key handling when Animate keyboard locked
+  window.addEventListener("keydown", (e) => {
+    if (paneAnimate.classList.contains("hidden")) return;
+    if (!a.keyboardLocked) return;
+
+    const tag = (document.activeElement?.tagName || "").toLowerCase();
+    if (tag === "input" || tag === "textarea" || tag === "select") return;
+    if (!a.audioReady) return;
+
+    if (e.code === "Space"){
+      e.preventDefault();
+      A.btnPlayPause.click();
+      return;
+    }
+    if (e.code === "ArrowLeft" || e.code === "ArrowRight"){
+      e.preventDefault();
+      const mult = e.shiftKey ? 10 : 1;
+      aNudge(e.code === "ArrowLeft" ? -1 : 1, mult);
+      return;
+    }
+  });
+
+  // Timeline pointer interactions (Animate)
+  function aPointerX(evt){
+    const r = A.canvas.getBoundingClientRect();
+    const x = clamp(evt.clientX - r.left, 0, r.width) * (A.canvas.width / r.width);
+    return x;
+  }
+
+  A.tlWrap.addEventListener("pointerdown", (e) => {
+    if (!a.audioReady) return;
+    A.tlWrap.setPointerCapture(e.pointerId);
+    a.isDragging = true;
+    const x = aPointerX(e);
+    aSetTime(aXToTime(x));
+  });
+
+  A.tlWrap.addEventListener("pointermove", (e) => {
+    if (!a.audioReady || !a.isDragging) return;
+    const x = aPointerX(e);
+    aSetTime(aXToTime(x));
+  });
+
+  A.tlWrap.addEventListener("pointerup", (e) => {
+    a.isDragging = false;
+    try{ A.tlWrap.releasePointerCapture(e.pointerId); }catch{}
+  });
+
+  A.tlWrap.addEventListener("pointercancel", () => { a.isDragging = false; });
+
+  A.tlWrap.addEventListener("wheel", (e) => {
+    if (!a.audioReady) return;
+    e.preventDefault();
+
+    const dir = Math.sign(e.deltaY);
+    const cur = Number(A.zoomSel.value || 1);
+    const options = [0.5,1,2,4,8];
+    let idx = options.indexOf(cur);
+    if (idx < 0) idx = 1;
+    idx = clamp(idx + (dir > 0 ? -1 : 1), 0, options.length-1);
+
+    const x = aPointerX(e);
+    const anchorT = aXToTime(x);
+
+    A.zoomSel.value = String(options[idx]);
+    aSetViewFromZoom();
+
+    const span = a.viewEnd - a.viewStart;
+    const frac = clamp(x / A.canvas.width, 0, 1);
+    a.viewStart = clamp(anchorT - frac * span, 0, Math.max(0, a.duration - span));
+    a.viewEnd = clamp(a.viewStart + span, 0, a.duration);
+
+    aRender();
+  }, {passive:false});
+
+  // =========================================================
+  // SHOWS TAB
+  // =========================================================
+  const s = {
+    presets: [],
+    activeName: null,
+    audio: new Audio(),
+    audioReady: false,
+    duration: 0,
+    playing: false,
+    viewStart: 0,
+    viewEnd: 10,
+    keyboardLocked: false,
+
+    serial: null,
+    raf: 0,
+
+    lastSendMs: 0,
+    lastSent: "",
+    sendHz: 30,
+
+    ac: null,
+    analyser: null,
+    timeData: null,
+    sourceNode: null,
+    smoothM: 0,
+
+    // NEW: blink scheduler during show
+    blink: {
+      enabled: true,
+      minS: 6,
+      maxS: 12,
+      cmd: "CMD:BLINK",
+      nextAtMs: 0
+    },
+    // NEW: neck randomization during show
+    neck: {
+      enabled: true,
+      minS: 2,
+      maxS: 4,
+      minPos: 60,
+      maxPos: 190,
+      nextAtMs: 0
+    }
+  };
+
+  const S = {
+    search: $("s_search"),
+    presetSelect: $("s_presetSelect"),
+    btnUsePreset: $("s_btnUsePreset"),
+    btnEditInAnimate: $("s_btnEditInAnimate"),
+    btnDeletePreset: $("s_btnDeletePreset"),
+
+    activePresetName: $("s_activePresetName"),
+    btnPlayPause: $("s_btnPlayPause"),
+    btnStop: $("s_btnStop"),
+    btnKbLock: $("s_btnKbLock"),
+
+    speedSel: $("s_speedSel"),
+    speedLabel: $("s_speedLabel"),
+
+    audioName: $("s_audioName"),
+    durLabel: $("s_durLabel"),
+    audioUrlLabel: $("s_audioUrlLabel"),
+    btnReloadAudio: $("s_btnReloadAudio"),
+    audioHint: $("s_audioHint"),
+
+    timeNow: $("s_timeNow"),
+    mNow: $("s_mNow"),
+    mvNow: $("s_mvNow"),
+
+    tlWrap: $("s_tlWrap"),
+    canvas: $("s_timeline"),
+    ctx: $("s_timeline").getContext("2d"),
+
+    importBox: $("s_importBox"),
+    btnAddPreset: $("s_btnAddPreset"),
+
+    btnConnect: $("s_btnConnect"),
+    serialStatus: $("s_serialStatus"),
+    btnTestSend: $("s_btnTestSend"),
+    baudSel: $("s_baudSel"),
+    outMode: $("s_outMode"),
+    outMin: $("s_outMin"),
+    outMax: $("s_outMax"),
+    proto: $("s_proto"),
+    hz: $("s_hz"),
+    hzLabel: $("s_hzLabel"),
+
+    // NEW blink controls
+    blinkEnable: $("s_blinkEnable"),
+    blinkMin: $("s_blinkMin"),
+    blinkMax: $("s_blinkMax"),
+    blinkCmd: $("s_blinkCmd"),
+    blinkEveryLabel: $("s_blinkEveryLabel"),
+    blinkCmdPreview: $("s_blinkCmdPreview"),
+
+    // NEW neck controls
+    neckEnable: $("s_neckEnable"),
+    neckMin: $("s_neckMin"),
+    neckMax: $("s_neckMax"),
+    neckMinPos: $("s_neckMinPos"),
+    neckMaxPos: $("s_neckMaxPos"),
+    neckEveryLabel: $("s_neckEveryLabel"),
+    neckRangeLabel: $("s_neckRangeLabel"),
+
+    logEl: $("s_log"),
+    btnClearLog: $("s_btnClearLog"),
+  };
+
+  s.audio.preload = "auto";
+  s.audio.crossOrigin = "anonymous";
+
+  function sLog(msg){
+    S.logEl.textContent += `${nowStamp()} ${msg}\n`;
+    S.logEl.scrollTop = S.logEl.scrollHeight;
+  }
+
+  s.serial = getSharedSerial();
+  refreshSerialUIAll();
+
+  function sSetSerialUI(){
+    S.serialStatus.textContent = s.serial.connected ? "connected" : "not connected";
+    S.serialStatus.style.color = s.serial.connected ? "#34d399" : "";
+    S.btnConnect.textContent = s.serial.connected ? "Disconnect Arduino" : "Connect Arduino";
+    S.btnConnect.className = s.serial.connected ? "btn-bad" : "btn-good";
+    S.btnTestSend.disabled = !s.serial.connected;
+  }
+
+  async function sToggleSerial(){
+    if (s.serial.connected) await s.serial.disconnect();
+    else await s.serial.connect(S.baudSel.value);
+    sSetSerialUI();
+    xRefreshSerialBadges();
+  }
+
+  function sActivePreset(){
+    return s.activeName ? getPresetByName(s.activeName) : null;
+  }
+
+  function sRefreshPresetSelect(){
+    s.presets = getAllPresets();
+    const q = (S.search.value || "").trim().toLowerCase();
+    const list = s.presets.filter(p => !q || p.name.toLowerCase().includes(q));
+
+    S.presetSelect.innerHTML = "";
+    if (list.length === 0){
+      const opt = document.createElement("option");
+      opt.value = "";
+      opt.textContent = "(no presets)";
+      S.presetSelect.appendChild(opt);
+      S.btnUsePreset.disabled = true;
+      return;
+    }
+    sLog(`DEBUG: Refreshing presets, found ${list.length} presets`);
+    for (const p of list){
+      const opt = document.createElement("option");
+      opt.value = p.name;
+      const keyframeCount = p.keyframes ? p.keyframes.length : 0;
+      opt.textContent = p.name + (p.builtin && !isUserPreset(p.name) ? ` (built-in, ${keyframeCount} keyframes)` : ` (${keyframeCount} keyframes)`);
+      S.presetSelect.appendChild(opt);
+    }
+    S.btnUsePreset.disabled = false;
+
+    if (s.activeName && list.some(p => p.name === s.activeName)){
+      S.presetSelect.value = s.activeName;
+    }
+  }
+
+  function sSetKeyboardLockUI(){
+    S.btnKbLock.textContent = s.keyboardLocked ? "Unlock keyboard controls" : "Lock keyboard controls";
+    S.btnKbLock.style.borderColor = s.keyboardLocked ? "rgba(52,211,153,.55)" : "rgba(255,255,255,.10)";
+    S.btnKbLock.style.color = s.keyboardLocked ? "#34d399" : "";
+  }
+
+  function sEnableShowControls(){
+    const preset = sActivePreset();
+    const hasPreset = !!preset;
+
+    S.btnEditInAnimate.disabled = !hasPreset;
+    S.btnPlayPause.disabled = !(hasPreset && s.audioReady);
+    S.btnStop.disabled = !(hasPreset && s.audioReady);
+    S.btnKbLock.disabled = !(hasPreset && s.audioReady);
+    S.speedSel.disabled = !s.audioReady;
+
+    S.btnDeletePreset.disabled = !(hasPreset && isUserPreset(preset.name));
+    globalStatus.textContent = hasPreset ? "Preset loaded (Shows)" : "Ready";
+  }
+
+  function sSetViewFromCurrent(){
+    if (!s.duration || s.duration <= 0) return;
+    const baseSpan = Math.min(s.duration, 12);
+    const span = clamp(baseSpan, 0.3, s.duration);
+    const center = clamp(s.audio.currentTime || 0, 0, s.duration);
+    s.viewStart = clamp(center - span/2, 0, Math.max(0, s.duration - span));
+    s.viewEnd = clamp(s.viewStart + span, 0, s.duration);
+  }
+
+  function sTimeToX(t){
+    const w = S.canvas.width;
+    const span = (s.viewEnd - s.viewStart) || 1;
+    return ((t - s.viewStart) / span) * w;
+  }
+  function sXToTime(x){
+    const w = S.canvas.width;
+    const span = (s.viewEnd - s.viewStart) || 1;
+    return s.viewStart + (x / w) * span;
+  }
+
+  function sRender(){
+    const ctx = S.ctx;
+    const w = S.canvas.width;
+    const h = S.canvas.height;
+
+    ctx.clearRect(0,0,w,h);
+    ctx.fillStyle = "rgba(0,0,0,.25)";
+    ctx.fillRect(0,0,w,h);
+
+    const mid = Math.floor(h * 0.52);
+    ctx.fillStyle = "rgba(255,255,255,.08)";
+    ctx.fillRect(0, mid, w, 1);
+    
+    // Debug: check what preset is active
+    const debugPreset = sActivePreset();
+    if (debugPreset && debugPreset.keyframes && debugPreset.keyframes.length > 0){
+      sLog(`DEBUG: Rendering ${debugPreset.keyframes.length} keyframes for ${debugPreset.name}`);
+    }
+
+    const span = (s.viewEnd - s.viewStart) || 1;
+    let tick = 0.1;
+    if (span > 20) tick = 1;
+    else if (span > 10) tick = 0.5;
+    else if (span > 5) tick = 0.25;
+    else if (span > 2) tick = 0.1;
+    else if (span > 1) tick = 0.05;
+    else tick = 0.02;
+
+    ctx.strokeStyle = "rgba(255,255,255,.08)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    const first = Math.floor(s.viewStart / tick) * tick;
+    for (let t = first; t <= s.viewEnd + tick; t += tick){
+      const x = sTimeToX(t);
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, h);
+    }
+    ctx.stroke();
+
+    ctx.fillStyle = "rgba(231,238,252,.75)";
+    ctx.font = "12px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace";
+    const labelEvery = (tick <= 0.05) ? 5 : 2;
+    let idx = 0;
+    for (let t = first; t <= s.viewEnd + tick; t += tick){
+      if (idx % labelEvery === 0){
+        const x = sTimeToX(t);
+        ctx.fillText(fmt(t)+"s", x + 4, 14);
+      }
+      idx++;
+    }
+
+    if (s.audioReady){
+      const ct = clamp(s.audio.currentTime || 0, 0, s.duration);
+      ctx.fillStyle = "rgba(90,162,255,.10)";
+      ctx.fillRect(0, 20, w, mid - 30);
+      if (ct >= s.viewStart && ct <= s.viewEnd){
+        const x = sTimeToX(ct);
+        ctx.fillStyle = "rgba(90,162,255,.28)";
+        ctx.fillRect(0, 20, x, mid - 30);
+      }
+    } else {
+      ctx.fillStyle = "rgba(147,164,199,.25)";
+      ctx.fillRect(0, 20, w, mid - 30);
+      ctx.fillStyle = "rgba(231,238,252,.65)";
+      ctx.fillText("Auto-load audio from preset audioUrl", 12, 44);
+    }
+
+    const preset = sActivePreset();
+    const curveTop = mid + 10;
+    const curveBottom = h - 14;
+    const curveH = curveBottom - curveTop;
+
+    ctx.fillStyle = "rgba(52,211,153,.06)";
+    ctx.fillRect(0, curveTop, w, curveH);
+
+    if (preset){
+      const keyframes = preset.keyframes || [];
+      // Use keyframes if available; only use autoLipSync if NO keyframes exist
+      const hasKeyframes = keyframes.length > 0;
+      
+      if (hasKeyframes){
+        const samples = 500;
+
+        ctx.strokeStyle = "rgba(52,211,153,.85)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let i=0;i<=samples;i++){
+          const x = (i/samples) * w;
+          const t = sXToTime(x);
+          const m = getValAtTime(keyframes, t, "m", 0);
+          const y = curveBottom - (m/255) * curveH;
+          if (i===0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        ctx.strokeStyle = "rgba(90,162,255,.85)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let i=0;i<=samples;i++){
+          const x = (i/samples) * w;
+          const t = sXToTime(x);
+          const mv = getValAtTime(keyframes, t, "mv", 0);
+          const y = curveBottom - (mv/255) * curveH;
+          if (i===0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        for (const kf of keyframes){
+          if (kf.t < s.viewStart || kf.t > s.viewEnd) continue;
+          const x = sTimeToX(kf.t);
+          const y = curveBottom - ((kf.m ?? 0)/255) * curveH;
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(Math.PI/4);
+          ctx.fillStyle = "rgba(255,255,255,.88)";
+          ctx.fillRect(-4, -4, 8, 8);
+          ctx.restore();
+        }
+      } else {
+        ctx.strokeStyle = "rgba(52,211,153,.55)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, curveBottom);
+        ctx.lineTo(w, curveBottom);
+        ctx.stroke();
+        if (preset.autoLipSync){
+          ctx.fillStyle = "rgba(231,238,252,.65)";
+          ctx.fillText("Auto lip-sync (no keyframes)", 12, curveTop + 18);
+        }
+      }
+    }
+
+    if (s.audioReady){
+      const ct = clamp(s.audio.currentTime || 0, 0, s.duration);
+      if (ct >= s.viewStart && ct <= s.viewEnd){
+        const x = sTimeToX(ct);
+        ctx.strokeStyle = "rgba(251,113,133,.9)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, h);
+        ctx.stroke();
+      }
+    }
+  }
+
+  async function sEnsureAudioContext(){
+    if (s.ac) return;
+    s.ac = new (window.AudioContext || window.webkitAudioContext)();
+    s.analyser = s.ac.createAnalyser();
+    s.analyser.fftSize = 1024;
+    s.timeData = new Uint8Array(s.analyser.fftSize);
+
+    s.sourceNode = s.ac.createMediaElementSource(s.audio);
+    s.sourceNode.connect(s.analyser);
+    s.analyser.connect(s.ac.destination);
+  }
+
+  function sAutoLipSyncM(preset){
+    if (!s.analyser || !s.timeData) return 0;
+    const gain = Number(preset?.lipSync?.gain ?? 2.0);
+    const floor = Number(preset?.lipSync?.floor ?? 0.02);
+    const smooth = clamp(Number(preset?.lipSync?.smooth ?? 0.35), 0, 0.95);
+
+    s.analyser.getByteTimeDomainData(s.timeData);
+
+    let sum = 0;
+    for (let i=0;i<s.timeData.length;i++){
+      const v = (s.timeData[i] - 128) / 128;
+      sum += v * v;
+    }
+    let rms = Math.sqrt(sum / s.timeData.length);
+
+    rms = Math.max(0, rms - floor) * gain;
+    rms = clamp(rms, 0, 1);
+
+    const target = Math.round(rms * 255);
+    s.smoothM = s.smoothM + (target - s.smoothM) * (1 - smooth);
+    return clamp(Math.round(s.smoothM), 0, 255);
+  }
+
+  async function sLoadAudioFromUrl(url, displayName){
+    s.audioReady = false;
+    sEnableShowControls();
+    sRender();
+
+    s.audio.pause();
+    s.audio.currentTime = 0;
+    s.audio.src = url;
+    S.audioName.textContent = displayName || url;
+
+    if (location.protocol === "file:"){
+      S.audioHint.innerHTML =
+        `You're on <span class="kbd">file://</span>. Use VS Code <b>Live Server</b> so audioUrl loads from <span class="kbd">http://localhost</span>.`;
+    }
+
+    await new Promise((resolve, reject) => {
+      const onOk = () => { cleanup(); resolve(); };
+      const onErr = () => { cleanup(); reject(new Error(`Audio failed to load from audioUrl: ${url}`)); };
+      const cleanup = () => {
+        s.audio.removeEventListener("loadedmetadata", onOk);
+        s.audio.removeEventListener("error", onErr);
+      };
+      s.audio.addEventListener("loadedmetadata", onOk, {once:true});
+      s.audio.addEventListener("error", onErr, {once:true});
+      s.audio.load();
+    });
+
+    s.duration = s.audio.duration || 0;
+    S.durLabel.textContent = `${fmt(s.duration)}s`;
+    s.audioReady = true;
+
+    const r = Number(S.speedSel.value || 1);
+    s.audio.playbackRate = r;
+    S.speedLabel.textContent = `${r.toFixed(2)}×`;
+
+    sSetViewFromCurrent();
+    sRender();
+    sEnableShowControls();
+    sLog(`Loaded audioUrl: ${url}`);
+  }
+
+  function sSetTime(t){
+    if (!s.audioReady) return;
+    t = clamp(t, 0, s.duration || 0);
+    s.audio.currentTime = t;
+    S.timeNow.textContent = `${fmt(t)}s`;
+    sSetViewFromCurrent();
+    sRender();
+    sUpdateAndSend(true);
+  }
+
+  function sOutputValue(v){
+    return mapOutput(S.outMode.value, v, S.outMin.value, S.outMax.value);
+  }
+
+  // NEW: blink UI sync + scheduling
+  function sSyncBlinkUI(){
+    s.blink.enabled = !!S.blinkEnable.checked;
+    s.blink.minS = clamp(Number(S.blinkMin.value || 6), 0.2, 999);
+    s.blink.maxS = clamp(Number(S.blinkMax.value || 12), 0.2, 999);
+    if (s.blink.maxS < s.blink.minS){
+      const tmp = s.blink.maxS; s.blink.maxS = s.blink.minS; s.blink.minS = tmp;
+      S.blinkMin.value = String(s.blink.minS);
+      S.blinkMax.value = String(s.blink.maxS);
+    }
+    s.blink.cmd = (S.blinkCmd.value || "CMD:BLINK").trim() || "CMD:BLINK";
+
+    S.blinkEveryLabel.textContent = `${s.blink.minS.toFixed(1)}–${s.blink.maxS.toFixed(1)}s`.replace(".0","");
+    S.blinkCmdPreview.textContent = s.blink.cmd;
+  }
+
+  function sScheduleNextBlink(nowMs){
+    const min = s.blink.minS;
+    const max = s.blink.maxS;
+    const r = min + Math.random() * (max - min);
+    s.blink.nextAtMs = nowMs + r * 1000;
+  }
+
+  function sMaybeBlink(nowMs){
+    if (!s.playing) return;
+    if (!s.serial.connected) return;
+    if (!s.blink.enabled) return;
+
+    if (s.blink.nextAtMs <= 0) sScheduleNextBlink(nowMs);
+
+    if (nowMs >= s.blink.nextAtMs){
+      // Send blink command (Arduino should interpret this to blink eyelids / all servos)
+      s.serial.sendLine(s.blink.cmd + "\n");
+      sLog(`Blink sent: ${s.blink.cmd}`);
+      sScheduleNextBlink(nowMs);
+    }
+  }
+
+  function sSyncNeckUI(){
+    s.neck.enabled = !!S.neckEnable.checked;
+    s.neck.minS = clamp(Number(S.neckMin.value || 2), 0.2, 999);
+    s.neck.maxS = clamp(Number(S.neckMax.value || 4), 0.2, 999);
+    if (s.neck.maxS < s.neck.minS){
+      const tmp = s.neck.maxS; s.neck.maxS = s.neck.minS; s.neck.minS = tmp;
+      S.neckMin.value = String(s.neck.minS);
+      S.neckMax.value = String(s.neck.maxS);
+    }
+    s.neck.minPos = clamp(Number(S.neckMinPos.value || 60), 0, 255);
+    s.neck.maxPos = clamp(Number(S.neckMaxPos.value || 190), 0, 255);
+    if (s.neck.maxPos < s.neck.minPos){
+      const tmp = s.neck.maxPos; s.neck.maxPos = s.neck.minPos; s.neck.minPos = tmp;
+      S.neckMinPos.value = String(s.neck.minPos);
+      S.neckMaxPos.value = String(s.neck.maxPos);
+    }
+
+    S.neckEveryLabel.textContent = `${s.neck.minS.toFixed(1)}–${s.neck.maxS.toFixed(1)}s`.replace(".0","");
+    S.neckRangeLabel.textContent = `${s.neck.minPos}–${s.neck.maxPos}`;
+  }
+
+  function sScheduleNextNeck(nowMs){
+    const min = s.neck.minS;
+    const max = s.neck.maxS;
+    const r = min + Math.random() * (max - min);
+    s.neck.nextAtMs = nowMs + r * 1000;
+  }
+
+  function sMaybeNeck(nowMs){
+    if (!s.playing) return;
+    if (!s.serial.connected) return;
+    if (!s.neck.enabled) return;
+
+    if (s.neck.nextAtMs <= 0) sScheduleNextNeck(nowMs);
+
+    if (nowMs >= s.neck.nextAtMs){
+      // Pick random neck position and send as single value or in dual format
+      const neckVal = Math.round(s.neck.minPos + Math.random() * (s.neck.maxPos - s.neck.minPos));
+      const outNeck = sOutputValue(neckVal);
+      
+      if (S.proto.value === "dual"){
+        // In dual mode, send as M,Neck (we'll need to track current M)
+        const outM = sOutputValue(Number(S.mNow.textContent || 0));
+        s.serial.sendLine(`${outM},${outNeck}\n`);
+      } else {
+        // In single mode, just send the neck value
+        s.serial.sendLine(`${outNeck}\n`);
+      }
+      sLog(`Neck moved to: ${neckVal}`);
+      sScheduleNextNeck(nowMs);
+    }
+  }
+
+  function sUpdateAndSend(force=false){
+    const preset = sActivePreset();
+    if (!preset) return;
+
+    const t = s.audioReady ? (s.audio.currentTime || 0) : 0;
+    let m = 0;
+    let mv = 0;
+
+    // Always prefer keyframes if they exist; only use autoLipSync if NO keyframes
+    const hasKeyframes = preset.keyframes && preset.keyframes.length > 0;
+    if (hasKeyframes){
+      m = getValAtTime(preset.keyframes, t, "m", 0);
+      mv = getValAtTime(preset.keyframes, t, "mv", 0);
+    } else if (preset.autoLipSync){
+      m = sAutoLipSyncM(preset);
+      mv = 0;
+    }
+
+    S.timeNow.textContent = `${fmt(t)}s`;
+    S.mNow.textContent = String(m);
+    S.mvNow.textContent = String(mv);
+
+    if (s.playing){
+      const span = s.viewEnd - s.viewStart;
+      const center = clamp(t, 0, s.duration);
+      s.viewStart = clamp(center - span/2, 0, Math.max(0, s.duration - span));
+      s.viewEnd = clamp(s.viewStart + span, 0, s.duration);
+      sRender();
+    }
+
+    s.sendHz = clamp(Number(S.hz.value || 30), 1, 120);
+    S.hzLabel.textContent = String(s.sendHz);
+
+    if (s.serial.connected){
+      const outM = sOutputValue(m);
+      const outV = sOutputValue(mv);
+
+      const line = (S.proto.value === "dual")
+        ? `${outM},${outV}\n`
+        : `${outM}\n`;
+
+      const now = performance.now();
+      const intervalMs = 1000 / s.sendHz;
+      const shouldSend = force || (now - s.lastSendMs >= intervalMs && line !== s.lastSent);
+      if (shouldSend){
+        s.lastSendMs = now;
+        s.lastSent = line;
+        s.serial.sendLine(line);
+      }
+
+      // NEW: blink during show
+      sMaybeBlink(now);
+
+      // NEW: neck randomization during show
+      sMaybeNeck(now);
+    }
+  }
+
+  function sLoop(){
+    if (!s.playing) return;
+    sUpdateAndSend(false);
+    s.raf = requestAnimationFrame(sLoop);
+  }
+
+  async function sStartOrPause(){
+    const preset = sActivePreset();
+    if (!preset || !s.audioReady) return;
+
+    try{
+      await sEnsureAudioContext();
+      if (s.ac.state === "suspended") await s.ac.resume();
+
+      if (s.audio.paused){
+        // Reset to beginning if we're at the end
+        if (s.audio.currentTime >= s.duration){
+          s.audio.currentTime = 0;
+        }
+        
+        // Send the initial keyframe value to wake up from sleep mode
+        sUpdateAndSend(true);
+        
+        await s.audio.play();
+        s.playing = true;
+        S.btnPlayPause.textContent = "Pause show";
+        sLog("Show started.");
+
+        // NEW: reset blink schedule on start
+        sSyncBlinkUI();
+        sScheduleNextBlink(performance.now());
+
+        // NEW: reset neck schedule on start and center neck
+        sSyncNeckUI();
+        sScheduleNextNeck(performance.now());
+        const neckCenter = Math.round((s.neck.minPos + s.neck.maxPos) / 2);
+        const outNeck = sOutputValue(neckCenter);
+        if (S.proto.value === "dual"){
+          const outM = sOutputValue(0);
+          s.serial.sendLine(`${outM},${outNeck}\n`);
+        } else {
+          s.serial.sendLine(`${outNeck}\n`);
+        }
+        sLog(`Neck centered to: ${neckCenter}`);
+
+        s.raf = requestAnimationFrame(sLoop);
+      } else {
+        s.audio.pause();
+        s.playing = false;
+        S.btnPlayPause.textContent = "Start show";
+        sLog("Show paused.");
+        if (s.raf) cancelAnimationFrame(s.raf);
+      }
+    }catch(e){
+      sLog("Playback error: " + (e?.message || e));
+    }
+  }
+
+  function sStop(){
+    if (!s.audioReady) return;
+    s.audio.pause();
+    s.audio.currentTime = 0;
+    s.playing = false;
+    S.btnPlayPause.textContent = "Start show";
+    if (s.raf) cancelAnimationFrame(s.raf);
+    sUpdateAndSend(true);
+    
+    // Send SLEEP command when stopping
+    if (s.serial.connected){
+      s.serial.sendLine("CMD:SLEEP\n");
+      sLog("Show stopped. Sent CMD:SLEEP");
+    } else {
+      sLog("Show stopped.");
+    }
+    
+    sSetViewFromCurrent();
+    sRender();
+    s.blink.nextAtMs = 0;
+  }
+
+  // Shows events
+  S.btnClearLog.addEventListener("click", () => S.logEl.textContent = "");
+  S.search.addEventListener("input", sRefreshPresetSelect);
+
+  // Blink UI events
+  S.blinkEnable.addEventListener("change", () => { sSyncBlinkUI(); sLog(`Blink during show: ${S.blinkEnable.checked ? "ON" : "OFF"}`); });
+  S.blinkMin.addEventListener("input", () => { sSyncBlinkUI(); });
+  S.blinkMax.addEventListener("input", () => { sSyncBlinkUI(); });
+  S.blinkCmd.addEventListener("input", () => { sSyncBlinkUI(); });
+
+  // Neck UI events
+  S.neckEnable.addEventListener("change", () => { sSyncNeckUI(); sLog(`Neck randomization during show: ${S.neckEnable.checked ? "ON" : "OFF"}`); });
+  S.neckMin.addEventListener("input", () => { sSyncNeckUI(); });
+  S.neckMax.addEventListener("input", () => { sSyncNeckUI(); });
+  S.neckMinPos.addEventListener("input", () => { sSyncNeckUI(); });
+  S.neckMaxPos.addEventListener("input", () => { sSyncNeckUI(); });
+
+  S.btnUsePreset.addEventListener("click", async () => {
+    const name = S.presetSelect.value;
+    if (!name) return;
+    s.activeName = name;
+
+    const preset = sActivePreset();
+    S.activePresetName.textContent = preset ? preset.name : "none";
+    S.audioUrlLabel.textContent = preset?.audioUrl ? preset.audioUrl : "—";
+
+    sLog("Using preset: " + (preset ? preset.name : "none"));
+    sEnableShowControls();
+    sRender();
+
+    if (preset?.audioUrl){
+      try{
+        await sLoadAudioFromUrl(preset.audioUrl, preset.name);
+      }catch(e){
+        sLog("AudioUrl load failed: " + (e?.message || e));
+        alert(
+          "Audio failed to load.\n\n" +
+          "Checklist:\n" +
+          "1) Run with VS Code Live Server (http://localhost)\n" +
+          "2) Put the mp3 in the SAME folder as index.html OR fix audioUrl path\n" +
+          "3) Filename must match EXACTLY (case/spaces)\n\n" +
+          "Tried: " + (preset.audioUrl || "")
+        );
+      }
+    } else {
+      s.audioReady = false;
+      S.audioName.textContent = "none";
+      S.durLabel.textContent = "0.000s";
+      alert("This preset has no audioUrl. Add one, or import a preset that includes audioUrl.");
+    }
+
+    globalStatus.textContent = "Preset loaded (Shows)";
+  });
+
+  S.btnReloadAudio.addEventListener("click", async () => {
+    const preset = sActivePreset();
+    if (!preset?.audioUrl){
+      alert("No audioUrl for this preset.");
+      return;
+    }
+    try{
+      await sLoadAudioFromUrl(preset.audioUrl, preset.name);
+    }catch(e){
+      sLog("Reload failed: " + (e?.message || e));
+      alert("Reload failed. Check filename / server.");
+    }
+    sEnableShowControls();
+    sRender();
+  });
+
+  S.btnEditInAnimate.addEventListener("click", async () => {
+    const preset = sActivePreset();
+    if (!preset) return;
+
+    A.importBox.value = JSON.stringify(preset, null, 2);
+    A.importAudioUrl.textContent = preset.audioUrl || "—";
+    setTab("animate");
+
+    try{
+      a.keyframes = (preset.keyframes || []).map(k => ({
+        id: a.nextId++,
+        t: k.t,
+        m: k.m,
+        mv: (k.mv ?? 0),
+        created: Date.now()
+      }));
+      // If preset keyframes don't include any non-zero mv, treat it as mouth-only.
+      const onlyMouth = (preset.keyframes || []).length > 0 && (preset.keyframes || []).every(k => (k.mv ?? 0) === 0);
+      aSetOnlyMouth(onlyMouth);
+
+      aRebuildKeyframeList();
+      aRefreshEnabled();
+      aRender();
+      aLog(`Loaded from Shows preset: ${preset.name}`);
+
+      if (preset.audioUrl){
+        try{ await aLoadAudioFromUrl(preset.audioUrl, preset.name); }catch{}
+      }
+    }catch{}
+  });
+
+  S.btnDeletePreset.addEventListener("click", () => {
+    const preset = sActivePreset();
+    if (!preset) return;
+    if (!isUserPreset(preset.name)){
+      alert("Built-in presets can’t be deleted. Importing a preset with the same name will replace it.");
+      return;
+    }
+    if (!confirm(`Delete preset "${preset.name}"?`)) return;
+
+    if (s.playing) sStop();
+
+    const user = loadUserPresets().filter(p => p.name !== preset.name);
+    saveUserPresets(user);
+
+    s.activeName = null;
+    S.activePresetName.textContent = "none";
+    S.audioUrlLabel.textContent = "—";
+    s.audioReady = false;
+    S.audioName.textContent = "none";
+    S.durLabel.textContent = "0.000s";
+
+    sRefreshPresetSelect();
+    sEnableShowControls();
+    sRender();
+    sLog("Deleted user preset.");
+  });
+
+  S.speedSel.addEventListener("change", () => {
+    const r = Number(S.speedSel.value || 1);
+    s.audio.playbackRate = r;
+    S.speedLabel.textContent = `${r.toFixed(2)}×`;
+    sLog(`Speed set to ${r.toFixed(2)}×`);
+  });
+
+  S.btnPlayPause.addEventListener("click", sStartOrPause);
+  S.btnStop.addEventListener("click", sStop);
+
+  s.audio.addEventListener("ended", () => {
+    s.playing = false;
+    S.btnPlayPause.textContent = "Start show";
+    if (s.raf) cancelAnimationFrame(s.raf);
+    sUpdateAndSend(true);
+    
+    // Send SLEEP command when show ends
+    if (s.serial.connected){
+      s.serial.sendLine("CMD:SLEEP\n");
+      sLog("Show ended. Sent CMD:SLEEP");
+    } else {
+      sLog("Show ended.");
+    }
+    
+    s.blink.nextAtMs = 0;
+  });
+
+  S.btnKbLock.addEventListener("click", () => {
+    s.keyboardLocked = !s.keyboardLocked;
+    sSetKeyboardLockUI();
+    sLog(s.keyboardLocked ? "Keyboard controls LOCKED" : "Keyboard controls UNLOCKED");
+  });
+
+  // Global key handling when Shows keyboard locked
+  window.addEventListener("keydown", (e) => {
+    if (paneShows.classList.contains("hidden")) return;
+    if (!s.keyboardLocked) return;
+
+    const tag = (document.activeElement?.tagName || "").toLowerCase();
+    if (tag === "input" || tag === "textarea" || tag === "select") return;
+
+    if (!s.audioReady || !sActivePreset()) return;
+
+    if (e.code === "Space"){
+      e.preventDefault();
+      S.btnPlayPause.click();
+      return;
+    }
+    if (e.code === "ArrowLeft" || e.code === "ArrowRight"){
+      e.preventDefault();
+      if (s.playing) return;
+      const step = e.shiftKey ? 0.10 : 0.02;
+      const dir = (e.code === "ArrowLeft") ? -1 : 1;
+      sSetTime((s.audio.currentTime || 0) + dir * step);
+      return;
+    }
+  });
+
+  // Shows timeline click-to-jump (only when stopped)
+  function sPointerX(evt){
+    const r = S.canvas.getBoundingClientRect();
+    return clamp(evt.clientX - r.left, 0, r.width) * (S.canvas.width / r.width);
+  }
+  S.tlWrap.addEventListener("pointerdown", (e) => {
+    if (!s.audioReady) return;
+    if (s.playing) return;
+    const x = sPointerX(e);
+    const t = sXToTime(x);
+    sSetTime(t);
+  });
+
+  // Serial controls (Shows)
+  S.btnConnect.addEventListener("click", async () => {
+    await sToggleSerial();
+    sSetSerialUI();
+    xRefreshSerialBadges();
+  });
+  S.btnTestSend.addEventListener("click", () => sUpdateAndSend(true));
+  S.hz.addEventListener("input", () => { s.sendHz = clamp(Number(S.hz.value||30),1,120); S.hzLabel.textContent = String(s.sendHz); });
+  S.proto.addEventListener("change", () => sLog(`Protocol: ${S.proto.value}`));
+
+  // Import preset (Adds/Replaces user preset by name)
+  S.btnAddPreset.addEventListener("click", () => {
+    const text = (S.importBox.value || "").trim();
+    if (!text){
+      alert("Paste your export into the box first.");
+      return;
+    }
+    try{
+      const obj = extractJsonObjectFromText(text);
+      const preset = normalizePreset(obj);
+
+      // If you paste your mp3 preset that has audioUrl:"", we try to be helpful:
+      // If the name contains "Talking" we auto-set to TalkingInYourSleep.mp3 (you can still override manually).
+      if (!preset.audioUrl){
+        if ((preset.name || "").toLowerCase().includes("talking")){
+          preset.audioUrl = "TalkingInYourSleep.mp3";
+        }
+      }
+
+      if (!preset.name) throw new Error("Preset missing name.");
+      if (!Array.isArray(preset.keyframes)) throw new Error("Preset missing keyframes.");
+
+      const user = loadUserPresets();
+      const idx = user.findIndex(p => p.name === preset.name);
+      if (idx >= 0) user[idx] = preset;
+      else user.push(preset);
+      saveUserPresets(user);
+
+      sRefreshPresetSelect();
+      s.activeName = preset.name;
+      S.presetSelect.value = preset.name;
+      S.activePresetName.textContent = preset.name;
+      S.audioUrlLabel.textContent = preset.audioUrl || "—";
+
+      sLog(`Saved user preset: ${preset.name} (this overrides built-in if same name)`);
+
+      sEnableShowControls();
+      sRender();
+      alert("Saved! This preset is now in the dropdown (and overrides built-in if same name).");
+    }catch(e){
+      alert("Import failed: " + (e?.message || e));
+    }
+  });
+
+  // =========================================================
+  // ACTIONS TAB
+  // =========================================================
+  const X = {
+    showsSerial: $("x_showsSerial"),
+    animSerial: $("x_animSerial"),
+    target: $("x_target"),
+    btnSleep: $("x_btnSleep"),
+    btnIdle: $("x_btnIdle"),
+    btnBlink: $("x_btnBlink"),
+    btnCenter: $("x_btnCenter"),
+    btnNeckCenter: $("x_btnNeckCenter"),
+    customCmd: $("x_customCmd"),
+    btnSendCustom: $("x_btnSendCustom"),
+    logEl: $("x_log"),
+    btnClearLog: $("x_btnClearLog"),
+  };
+
+  function xLog(msg){
+    X.logEl.textContent += `${nowStamp()} ${msg}\n`;
+    X.logEl.scrollTop = X.logEl.scrollHeight;
+  }
+
+  function xSetSerialUI(){
+    const c = getSharedSerial();
+    try{
+      X.serialStatus.textContent = c.connected ? "connected" : "not connected";
+      X.serialStatus.style.color = c.connected ? "#34d399" : "";
+    }catch{}
+  }
+
+  X.btnClearLog.addEventListener("click", () => X.logEl.textContent = "");
+
+  function xRefreshSerialBadges(){
+    X.showsSerial.textContent = s.serial.connected ? "connected" : "not connected";
+    X.showsSerial.style.color = s.serial.connected ? "#34d399" : "";
+    X.animSerial.textContent = a.serial.connected ? "connected" : "not connected";
+    X.animSerial.style.color = a.serial.connected ? "#34d399" : "";
+  }
+
+  async function xSendCommand(rawLine){
+    const line = rawLine.endsWith("\n") ? rawLine : (rawLine + "\n");
+    const target = X.target.value;
+
+    const sendTo = async (ctrl, label) => {
+      if (!ctrl.connected){
+        xLog(`${label} not connected (skipped)`);
+        return;
+      }
+      await ctrl.sendLine(line);
+      xLog(`Sent to ${label}: ${rawLine}`);
+    };
+
+    if (target === "shows"){
+      await sendTo(getSharedSerial(), "Shared");
+    } else if (target === "animate"){
+      await sendTo(getSharedSerial(), "Shared");
+    } else if (target === "both"){
+      await sendTo(getSharedSerial(), "Shared");
+      await sendTo(getSharedSerial(), "Shared");
+    } else { // auto
+      const ctrl = getSharedSerial();
+      if (ctrl.connected) await sendTo(ctrl, "Shared");
+      else xLog("No serial connection available. Connect Arduino in Shows or Animate first.");
+    }
+  }
+
+  X.btnSleep.addEventListener("click", () => xSendCommand("CMD:SLEEP"));
+  X.btnIdle.addEventListener("click", () => xSendCommand("CMD:IDLE"));
+  X.btnBlink.addEventListener("click", () => xSendCommand("CMD:BLINK"));
+  X.btnCenter.addEventListener("click", () => xSendCommand("CMD:CENTER"));
+  X.btnNeckCenter.addEventListener("click", async () => {
+    const ctrl = getSharedSerial();
+    if (!ctrl.connected){
+      xLog("Serial not connected");
+      return;
+    }
+    // Send neck center command: value 127 (mid-range)
+    const line = S.proto.value === "dual" ? "0,127\n" : "127\n";
+    ctrl.sendLine(line);
+    xLog("Neck centered to 127");
+  });
+
+  X.btnSendCustom.addEventListener("click", () => {
+    const txt = (X.customCmd.value || "").trim();
+    if (!txt) return;
+    xSendCommand(txt);
+  });
+
+  // =========================================================
+  // Init
+  // =========================================================
+  function init(){
+    // Animate init
+    A.mLabel.textContent = String(A.mouth.value);
+    aSetKeyboardLockUI();
+    aRefreshEnabled();
+    aRebuildKeyframeList();
+    aRender();
+    aLog("Ready. Upload audio OR paste a preset and load it into editor.");
+    aSetSerialUI();
+
+    // Shows init
+    sSetKeyboardLockUI();
+    sSetSerialUI();
+    sRefreshPresetSelect();
+    sEnableShowControls();
+    sRender();
+    sSyncBlinkUI();
+    sSyncNeckUI();
+    sLog("Ready. Built-in shows are available.");
+
+    // Auto-select the keyframes preset (NOT auto lip-sync)
+    const defaultName = "Talking in Your Sleep (Keyframes)";
+    const allPresets = getAllPresets();
+    const keyframesPreset = allPresets.find(p => p.name === defaultName);
+    
+    if (keyframesPreset){
+      sLog(`DEBUG INIT: Found keyframes preset with ${keyframesPreset.keyframes ? keyframesPreset.keyframes.length : 0} keyframes`);
+      s.activeName = defaultName;
+      S.presetSelect.value = defaultName;
+      S.activePresetName.textContent = keyframesPreset.name;
+      S.audioUrlLabel.textContent = keyframesPreset.audioUrl || "—";
+      
+      // Force render to show keyframes
+      sRender();
+      
+      // Load audio
+      if (keyframesPreset.audioUrl){
+        sLoadAudioFromUrl(keyframesPreset.audioUrl, keyframesPreset.name)
+          .then(() => { 
+            sLog("DEBUG INIT: Audio loaded, rendering canvas");
+            sEnableShowControls(); 
+            sRender(); 
+            globalStatus.textContent="Built-in show ready"; 
+          })
+          .catch((e) => { 
+            sLog("DEBUG INIT: Audio failed: " + (e?.message || e));
+            sEnableShowControls(); 
+            sRender(); 
+            globalStatus.textContent="Audio not found"; 
+          });
+      }
+    } else {
+      sLog("ERROR: Keyframes preset not found!");
+    }
+
+    xRefreshSerialBadges();
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
